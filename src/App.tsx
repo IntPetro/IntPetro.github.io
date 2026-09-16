@@ -1,0 +1,133 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
+import { apps, appById } from './data/apps'
+import type { AppId, WindowState } from './types'
+import { DesktopIcon } from './components/DesktopIcon'
+import { Window } from './components/Window'
+import { Taskbar } from './components/Taskbar'
+import { StartMenu } from './components/StartMenu'
+import { ApplicationContent } from './components/Applications'
+
+type MenuPosition = { x: number; y: number } | null
+
+function nextPosition(index: number, width: number, height: number) {
+  const x = Math.max(18, Math.min(window.innerWidth - width - 18, 90 + (index % 7) * 32))
+  const y = Math.max(18, Math.min(window.innerHeight - height - 54, 52 + (index % 7) * 28))
+  return { x, y }
+}
+
+export function App() {
+  const [windows, setWindows] = useState<WindowState[]>([])
+  const [selectedIcon, setSelectedIcon] = useState<AppId | null>(null)
+  const [startOpen, setStartOpen] = useState(false)
+  const [contextMenu, setContextMenu] = useState<MenuPosition>(null)
+  const [wallpaper, setWallpaperState] = useState(() => localStorage.getItem('portfolio-wallpaper') ?? 'aero')
+  const zRef = useRef(20)
+  const hiddenForDesktop = useRef<AppId[]>([])
+
+  const setWallpaper = (value: string) => {
+    setWallpaperState(value)
+    localStorage.setItem('portfolio-wallpaper', value)
+  }
+
+  const focusWindow = useCallback((id: AppId) => {
+    zRef.current += 1
+    setWindows((current) => current.map((win) => win.id === id ? { ...win, z: zRef.current, minimized: false } : win))
+  }, [])
+
+  const openApp = useCallback((id: AppId) => {
+    setStartOpen(false)
+    setContextMenu(null)
+    setWindows((current) => {
+      const existing = current.find((win) => win.id === id)
+      zRef.current += 1
+      if (existing) return current.map((win) => win.id === id ? { ...win, minimized: false, z: zRef.current } : win)
+      const app = appById[id]
+      const width = Math.min(app.size.width, Math.max(320, window.innerWidth - 24))
+      const height = Math.min(app.size.height, Math.max(240, window.innerHeight - 58))
+      const pos = nextPosition(current.length, width, height)
+      return [...current, { id, title: app.title, icon: app.icon, width, height, ...pos, minimized: false, maximized: window.innerWidth <= 720, z: zRef.current }]
+    })
+    if (['about','projects','experience','skills','resume','contact','computer'].includes(id)) history.replaceState(null, '', `#${id}`)
+  }, [])
+
+  useEffect(() => {
+    const openHash = () => {
+      const id = window.location.hash.slice(1).toLowerCase() as AppId
+      if (id && appById[id]) openApp(id)
+    }
+    openHash()
+    window.addEventListener('hashchange', openHash)
+    return () => window.removeEventListener('hashchange', openHash)
+  }, [openApp])
+
+  useEffect(() => {
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') { setStartOpen(false); setContextMenu(null); setSelectedIcon(null) }
+    }
+    const onResize = () => setWindows((current) => current.map((win) => {
+      if (window.innerWidth <= 720) return { ...win, maximized: true }
+      return { ...win, x: Math.max(0, Math.min(win.x, window.innerWidth - win.width)), y: Math.max(0, Math.min(win.y, window.innerHeight - 90)) }
+    }))
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('resize', onResize)
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize) }
+  }, [])
+
+  const visible = windows.filter((win) => !win.minimized)
+  const activeId = visible.length ? visible.reduce((a, b) => a.z > b.z ? a : b).id : undefined
+
+  const closeWindow = (id: AppId) => {
+    setWindows((current) => current.filter((win) => win.id !== id))
+    if (window.location.hash === `#${id}`) history.replaceState(null, '', window.location.pathname)
+  }
+  const minimizeWindow = (id: AppId) => setWindows((current) => current.map((win) => win.id === id ? { ...win, minimized: true } : win))
+  const toggleMaximize = (id: AppId) => setWindows((current) => current.map((win) => {
+    if (win.id !== id) return win
+    if (win.maximized) return { ...win, maximized: false, ...(win.restoreBounds ?? {}) }
+    return { ...win, maximized: true, restoreBounds: { x: win.x, y: win.y, width: win.width, height: win.height } }
+  }))
+  const moveWindow = (id: AppId, pos: { x: number; y: number }) => setWindows((current) => current.map((win) => win.id === id ? { ...win, ...pos } : win))
+  const taskbarClick = (id: AppId) => {
+    const win = windows.find((item) => item.id === id)
+    if (!win) return
+    if (win.minimized) focusWindow(id)
+    else if (activeId === id) minimizeWindow(id)
+    else focusWindow(id)
+  }
+  const showDesktop = () => {
+    if (windows.some((win) => !win.minimized)) {
+      hiddenForDesktop.current = windows.filter((win) => !win.minimized).map((win) => win.id)
+      setWindows((current) => current.map((win) => ({ ...win, minimized: true })))
+    } else {
+      setWindows((current) => current.map((win) => hiddenForDesktop.current.includes(win.id) ? { ...win, minimized: false } : win))
+      hiddenForDesktop.current = []
+    }
+  }
+
+  const desktopApps = useMemo(() => apps.filter((app) => app.desktop), [])
+  const openContextMenu = (event: MouseEvent) => {
+    event.preventDefault()
+    setStartOpen(false)
+    const menuWidth = 220, menuHeight = 285
+    setContextMenu({ x: Math.min(event.clientX, window.innerWidth - menuWidth), y: Math.min(event.clientY, window.innerHeight - menuHeight - 46) })
+  }
+
+  return (
+    <div className={`desktop wallpaper-${wallpaper}`} onClick={() => { setSelectedIcon(null); setStartOpen(false); setContextMenu(null) }} onContextMenu={openContextMenu}>
+      <div className="wallpaper-glow" aria-hidden="true"><span className="light-beam beam-one"/><span className="light-beam beam-two"/><span className="aero-ribbon ribbon-one"/><span className="aero-ribbon ribbon-two"/></div>
+      <main className="desktop-icons" aria-label="Desktop icons">
+        {desktopApps.map((app) => <DesktopIcon key={app.id} app={app} selected={selectedIcon === app.id} onSelect={() => setSelectedIcon(app.id)} onOpen={() => openApp(app.id)} />)}
+      </main>
+      <div className="window-layer" onContextMenu={(event) => event.stopPropagation()}>
+        {windows.map((win) => <Window key={win.id} state={win} active={activeId === win.id} onFocus={() => focusWindow(win.id)} onClose={() => closeWindow(win.id)} onMinimize={() => minimizeWindow(win.id)} onToggleMaximize={() => toggleMaximize(win.id)} onMove={(pos) => moveWindow(win.id, pos)}>
+          <ApplicationContent appId={win.id} onLaunch={openApp} onClose={() => closeWindow(win.id)} wallpaper={wallpaper} setWallpaper={setWallpaper} />
+        </Window>)}
+      </div>
+      {contextMenu && <div className="context-menu" style={{ left: contextMenu.x, top: contextMenu.y }} role="menu" onClick={(event) => event.stopPropagation()}>
+        <button type="button">View <span>▶</span></button><button type="button">Sort by <span>▶</span></button><button type="button" onClick={() => setContextMenu(null)}>Refresh</button><hr/><button type="button" disabled>Paste</button><button type="button" disabled>Paste shortcut</button><hr/><button type="button">New <span>▶</span></button><hr/><button type="button" onClick={() => openApp('personalize')}>Personalize</button><button type="button" onClick={() => openApp('properties')}>Properties</button>
+      </div>}
+      {startOpen && <StartMenu onLaunch={openApp} onClose={() => setStartOpen(false)} />}
+      <Taskbar windows={windows} activeId={activeId} startOpen={startOpen} onStart={() => { setStartOpen((open) => !open); setContextMenu(null) }} onWindowClick={taskbarClick} onShowDesktop={showDesktop} />
+    </div>
+  )
+}

@@ -1,0 +1,23 @@
+{
+  "name": "windows-7-portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "7.css": "^0.21.1",
+    "@vitejs/plugin-react": "^6.1.1",
+    "vite": "^8.3.0",
+    "typescript": "^5.9.3",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2"
+  }
+}

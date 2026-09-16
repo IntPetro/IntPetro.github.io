@@ -1,0 +1,22 @@
+export type AppId = 'about' | 'projects' | 'experience' | 'skills' | 'resume' | 'contact' | 'computer' | 'cmd' | 'run' | 'winver' | 'properties' | 'personalize'
+
+export type Bounds = { x: number; y: number; width: number; height: number }
+
+export type WindowState = Bounds & {
+  id: AppId
+  title: string
+  icon: string
+  minimized: boolean
+  maximized: boolean
+  restoreBounds?: Bounds
+  z: number
+}
+
+export type AppMeta = {
+  id: AppId
+  title: string
+  icon: string
+  keywords: string
+  desktop?: boolean
+  size: { width: number; height: number }
+}
