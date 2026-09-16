@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { portfolio } from '../data/portfolio'
 import { appById } from '../data/apps'
+import type { IconName } from '../data/icons'
 import type { AppId } from '../types'
+import { WinIcon } from './WinIcon'
 
 type Props = {
   appId: AppId
@@ -17,7 +19,7 @@ const PlaceholderLink = ({ href, children }: { href: string; children: string })
 
 function ExplorerChrome({ path, children, sidebar }: { path: string; children: ReactNode; sidebar?: ReactNode }) {
   return <div className="explorer-app">
-    <div className="explorer-toolbar"><button type="button" aria-label="Back">◀</button><button type="button" aria-label="Forward">▶</button><div className="address-bar"><span>📁</span>{path}</div><div className="explorer-search">Search</div></div>
+    <div className="explorer-toolbar"><button type="button" aria-label="Back">◀</button><button type="button" aria-label="Forward">▶</button><div className="address-bar"><WinIcon name="folder" />{path}</div><div className="explorer-search">Search</div></div>
     <div className="command-bar"><button type="button">Organize</button><button type="button">Open</button><button type="button">New folder</button><span className="spacer"/><button type="button" aria-label="Change view">▦</button><button type="button" aria-label="Help">?</button></div>
     <div className="explorer-content">{sidebar && <nav className="explorer-sidebar">{sidebar}</nav>}<main className="explorer-main">{children}</main></div>
     <div className="status-bar">{portfolio.projects.length} items</div>
@@ -26,7 +28,7 @@ function ExplorerChrome({ path, children, sidebar }: { path: string; children: R
 
 function AboutApp() {
   return <div className="system-info app-padding">
-    <header className="system-heading"><div className="large-win-mark">⊞</div><div><h2>View basic information about this portfolio</h2><p>Windows edition</p><strong>Ishan Portfolio Edition</strong></div></header>
+    <header className="system-heading"><WinIcon name="windows" className="large-win-mark" /><div><h2>View basic information about this portfolio</h2><p>Windows edition</p><strong>Ishan Portfolio Edition</strong></div></header>
     <section><h3>System</h3><dl className="details-grid"><dt>Name</dt><dd>{portfolio.profile.name}</dd><dt>Role</dt><dd>{portfolio.profile.title}</dd><dt>Location</dt><dd>{portfolio.profile.location}</dd><dt>Availability</dt><dd>{portfolio.profile.availability}</dd></dl></section>
     <section><h3>About</h3><p>{portfolio.profile.summary}</p></section>
     <div className="info-note">Edit these fields in <code>src/data/portfolio.ts</code>.</div>
@@ -40,11 +42,11 @@ function ProjectsApp() {
     <div className="projects-split">
       <div className="project-files" role="list" aria-label="Projects">
         {portfolio.projects.map((item, index) => <button key={item.name} type="button" role="listitem" className={selected === index ? 'selected-file' : ''} onClick={() => setSelected(index)} onDoubleClick={() => setSelected(index)}>
-          <span className="folder-large">📁</span><span><b>{item.name}</b><small>{item.kind}</small></span>
+          <WinIcon name="folder" className="folder-large" /><span><b>{item.name}</b><small>{item.kind}</small></span>
         </button>)}
       </div>
       <article className="project-details">
-        <div className="details-title"><span className="folder-large">📁</span><div><h2>{project.name}</h2><p>{project.kind}</p></div></div>
+        <div className="details-title"><WinIcon name="folder" className="folder-large" /><div><h2>{project.name}</h2><p>{project.kind}</p></div></div>
         <div className="placeholder-shot"><span>Project screenshot placeholder</span><small>Add screenshots or images in your project data</small></div>
         <h3>Description</h3><p>{project.description}</p>
         <h3>Technologies</h3><div className="tag-row">{project.technologies.map((tech, index) => <span key={`${tech}-${index}`}>{tech}</span>)}</div>
@@ -60,7 +62,7 @@ function ExperienceApp() {
   return <ExplorerChrome path="Libraries › Documents › Experience">
     <div className="details-view">
       <div className="details-header"><span>Name</span><span>Company</span><span>Date modified</span></div>
-      {portfolio.experience.map((item, index) => <button type="button" className={selected === index ? 'selected-row' : ''} onClick={() => setSelected(index)} key={`${item.role}-${index}`}><span>📄 {item.role}</span><span>{item.company}</span><span>{item.period}</span></button>)}
+      {portfolio.experience.map((item, index) => <button type="button" className={selected === index ? 'selected-row' : ''} onClick={() => setSelected(index)} key={`${item.role}-${index}`}><span className="file-name"><WinIcon name="documents" />{item.role}</span><span>{item.company}</span><span>{item.period}</span></button>)}
     </div>
     <div className="preview-pane"><h2>{portfolio.experience[selected].role}</h2><p className="muted">{portfolio.experience[selected].company} · {portfolio.experience[selected].period}</p><hr/><p>{portfolio.experience[selected].details}</p><h3>Education</h3>{portfolio.education.map((item, index) => <p key={index}><b>{item.credential}</b><br/>{item.school} · {item.period}</p>)}</div>
   </ExplorerChrome>
@@ -70,7 +72,7 @@ function SkillsApp() {
   return <div className="control-panel app-padding">
     <div className="control-heading"><button type="button">Control Panel</button><span>›</span><b>All Control Panel Items</b><select aria-label="View"><option>View by: Category</option></select></div>
     <h2>Adjust your portfolio's skills</h2>
-    <div className="skill-grid">{portfolio.skills.map((group, index) => <section key={group.category}><span className="control-icon" aria-hidden="true">{['⌨️','⚙️','🌐','🔬'][index % 4]}</span><div><h3>{group.category}</h3>{group.items.map((item, itemIndex) => <p key={`${item}-${itemIndex}`}>{item}</p>)}</div></section>)}</div>
+    <div className="skill-grid">{portfolio.skills.map((group, index) => <section key={group.category}><WinIcon name={(['skillCode', 'skillSystem', 'skillNetwork', 'skillResearch'] as IconName[])[index % 4]} className="control-icon" /><div><h3>{group.category}</h3>{group.items.map((item, itemIndex) => <p key={`${item}-${itemIndex}`}>{item}</p>)}</div></section>)}</div>
   </div>
 }
 
@@ -89,21 +91,21 @@ function ResumeApp() {
 
 function ContactApp() {
   return <div className="contact-app app-padding">
-    <div className="contact-card"><div className="contact-avatar">I</div><div><h2>{portfolio.profile.name}</h2><p>{portfolio.profile.title}</p><span className="presence"><i/>Available: {portfolio.profile.availability}</span></div></div>
+    <div className="contact-card"><div className="contact-avatar"><WinIcon name="about" /></div><div><h2>{portfolio.profile.name}</h2><p>{portfolio.profile.title}</p><span className="presence"><i/>Available: {portfolio.profile.availability}</span></div></div>
     <fieldset><legend>Contact details</legend><dl className="details-grid"><dt>Email</dt><dd>{portfolio.profile.email}</dd><dt>Location</dt><dd>{portfolio.profile.location}</dd><dt>GitHub</dt><dd>{portfolio.links.github === '#' ? '[Add link]' : portfolio.links.github}</dd><dt>LinkedIn</dt><dd>{portfolio.links.linkedin === '#' ? '[Add link]' : portfolio.links.linkedin}</dd></dl></fieldset>
     <div className="dialog-buttons"><button type="button" disabled={portfolio.profile.email.startsWith('[')} onClick={() => window.location.href = `mailto:${portfolio.profile.email}`}>Send e-mail</button><PlaceholderLink href={portfolio.links.linkedin}>LinkedIn</PlaceholderLink><PlaceholderLink href={portfolio.links.github}>GitHub</PlaceholderLink></div>
   </div>
 }
 
 function ComputerApp({ onLaunch }: { onLaunch: (id: AppId) => void }) {
-  const folders: { label: string; icon: string; app: AppId }[] = [
-    { label: 'About Me', icon: '👤', app: 'about' }, { label: 'Projects', icon: '📁', app: 'projects' },
-    { label: 'Experience', icon: '💼', app: 'experience' }, { label: 'Skills', icon: '🛠️', app: 'skills' },
-    { label: 'Resume', icon: '📄', app: 'resume' }, { label: 'Contact', icon: '✉️', app: 'contact' },
+  const folders: { label: string; icon: IconName; app: AppId }[] = [
+    { label: 'About Me', icon: 'about', app: 'about' }, { label: 'Projects', icon: 'projects', app: 'projects' },
+    { label: 'Experience', icon: 'experience', app: 'experience' }, { label: 'Skills', icon: 'skills', app: 'skills' },
+    { label: 'Resume', icon: 'resume', app: 'resume' }, { label: 'Contact', icon: 'contact', app: 'contact' },
   ]
   return <ExplorerChrome path="Computer › Local Disk (C:) › Users › Ishan" sidebar={<><h4>Favorites</h4><button type="button" onClick={() => onLaunch('projects')}>Projects</button><h4>Computer</h4><button type="button">Local Disk (C:)</button></>}>
-    <h2 className="group-title">Ishan (6)</h2><div className="computer-folders">{folders.map((folder) => <button type="button" key={folder.app} onDoubleClick={() => onLaunch(folder.app)} onClick={(event) => event.currentTarget.focus()}><span>{folder.icon}</span><b>{folder.label}</b></button>)}</div>
-    <h2 className="group-title">Hard Disk Drives (1)</h2><button type="button" className="drive" onDoubleClick={() => onLaunch('projects')}><span>💽</span><div><b>Local Disk (C:)</b><i><em/></i><small>Portfolio data · plenty of space</small></div></button>
+    <h2 className="group-title">Ishan (6)</h2><div className="computer-folders">{folders.map((folder) => <button type="button" key={folder.app} onDoubleClick={() => onLaunch(folder.app)} onClick={(event) => event.currentTarget.focus()}><WinIcon name={folder.icon} /><b>{folder.label}</b></button>)}</div>
+    <h2 className="group-title">Hard Disk Drives (1)</h2><button type="button" className="drive" onDoubleClick={() => onLaunch('projects')}><WinIcon name="drive" /><div><b>Local Disk (C:)</b><i><em/></i><small>Portfolio data · plenty of space</small></div></button>
   </ExplorerChrome>
 }
 
@@ -140,11 +142,11 @@ function RunApp({ onLaunch, onClose }: { onLaunch: (id: AppId) => void; onClose:
   const [value, setValue] = useState('')
   const [error, setError] = useState('')
   const submit = (event: FormEvent) => { event.preventDefault(); const q = value.trim().toLowerCase(); const match = Object.values(appById).find((app) => app.id === q || app.title.toLowerCase() === q); if (match) { onLaunch(match.id); setError(''); onClose() } else setError(`Windows cannot find '${value}'.`) }
-  return <form className="run-app app-padding" onSubmit={submit}><div className="run-row"><span className="run-icon">▶</span><p>Type the name of a program, folder, document, or Internet resource, and Windows will open it for you.</p></div><label>Open: <input value={value} onChange={(event) => setValue(event.target.value)} autoFocus /></label>{error && <p className="run-error" role="alert">{error}</p>}<div className="dialog-buttons"><button type="submit">OK</button><button type="button" onClick={() => setValue('')}>Cancel</button><button type="button">Browse…</button></div></form>
+  return <form className="run-app app-padding" onSubmit={submit}><div className="run-row"><WinIcon name="run" className="run-icon" /><p>Type the name of a program, folder, document, or Internet resource, and Windows will open it for you.</p></div><label>Open: <input value={value} onChange={(event) => setValue(event.target.value)} autoFocus /></label>{error && <p className="run-error" role="alert">{error}</p>}<div className="dialog-buttons"><button type="submit">OK</button><button type="button" onClick={() => setValue('')}>Cancel</button><button type="button">Browse…</button></div></form>
 }
 
 function WinverApp({ onClose }: { onClose: () => void }) {
-  return <div className="winver app-padding"><div className="winver-brand"><span>⊞</span><h1>Windows 7</h1></div><hr/><p>Microsoft Windows</p><p>Version 6.1 (Build 7601: Service Pack 1)</p><p className="muted">This interactive portfolio recreates the familiar Windows 7 desktop experience in the browser.</p><p>Portfolio licensed to:</p><p className="indent"><b>{portfolio.profile.name}</b><br/>Portfolio Visitor</p><div className="dialog-buttons"><button type="button" onClick={onClose}>OK</button></div></div>
+  return <div className="winver app-padding"><div className="winver-brand"><WinIcon name="windows" /><h1>Windows 7</h1></div><hr/><p>Microsoft Windows</p><p>Version 6.1 (Build 7601: Service Pack 1)</p><p className="muted">This interactive portfolio recreates the familiar Windows 7 desktop experience in the browser.</p><p>Portfolio licensed to:</p><p className="indent"><b>{portfolio.profile.name}</b><br/>Portfolio Visitor</p><div className="dialog-buttons"><button type="button" onClick={onClose}>OK</button></div></div>
 }
 
 function PropertiesApp() {

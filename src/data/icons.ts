@@ -1,0 +1,28 @@
+export const win7Icons = {
+  about: '/icons/win7/about.png',
+  projects: '/icons/win7/projects.png',
+  experience: '/icons/win7/experience.png',
+  skills: '/icons/win7/skills.png',
+  resume: '/icons/win7/resume.png',
+  contact: '/icons/win7/contact.png',
+  computer: '/icons/win7/computer.png',
+  cmd: '/icons/win7/cmd.png',
+  run: '/icons/win7/run.png',
+  windows: '/icons/win7/windows.png',
+  windowsLogo: '/icons/win7/windows-logo.png',
+  properties: '/icons/win7/properties.png',
+  personalize: '/icons/win7/personalize.png',
+  folder: '/icons/win7/folder.png',
+  documents: '/icons/win7/documents.png',
+  pictures: '/icons/win7/pictures.png',
+  downloads: '/icons/win7/downloads.png',
+  drive: '/icons/win7/drive.png',
+  volume: '/icons/win7/volume.png',
+  network: '/icons/win7/network.png',
+  skillCode: '/icons/win7/skill-code.png',
+  skillSystem: '/icons/win7/skill-system.png',
+  skillNetwork: '/icons/win7/skill-network.png',
+  skillResearch: '/icons/win7/skill-research.png',
+} as const
+
+export type IconName = keyof typeof win7Icons

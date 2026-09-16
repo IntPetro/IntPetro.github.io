@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { apps } from '../data/apps'
 import type { AppId } from '../types'
+import { WinIcon } from './WinIcon'
 
 type Props = { onLaunch: (id: AppId) => void; onClose: () => void }
 
@@ -15,14 +16,14 @@ export function StartMenu({ onLaunch, onClose }: Props) {
         <div className="start-programs">
           {results.length ? results.map((app) => (
             <button key={app.id} type="button" role="menuitem" onClick={() => { onLaunch(app.id); onClose() }}>
-              <span className="menu-icon" aria-hidden="true">{app.icon}</span><span><b>{app.title}</b><small>{app.keywords.split(' ').slice(0, 3).join(' ')}</small></span>
+              <WinIcon name={app.icon} className="menu-icon" /><span><b>{app.title}</b><small>{app.keywords.split(' ').slice(0, 3).join(' ')}</small></span>
             </button>
           )) : <p className="no-results">No items match your search.</p>}
         </div>
         <div className="start-search"><input ref={inputRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search programs and files" aria-label="Search programs and files" /></div>
       </div>
       <div className="start-menu-side">
-        <div className="user-tile">I</div><strong>Ishan</strong>
+        <div className="user-tile"><WinIcon name="about" /></div><strong>Ishan</strong>
         <button type="button" onClick={() => onLaunch('about')}>Documents</button>
         <button type="button" onClick={() => onLaunch('projects')}>Recent Items</button>
         <button type="button" onClick={() => onLaunch('computer')}>Computer</button>

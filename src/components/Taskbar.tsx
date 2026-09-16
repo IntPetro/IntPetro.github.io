@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { AppId, WindowState } from '../types'
+import { WinIcon } from './WinIcon'
 
 type Props = {
   windows: WindowState[]
@@ -17,23 +18,23 @@ export function Taskbar({ windows, activeId, startOpen, onStart, onWindowClick, 
   const date = now.toLocaleDateString([], { month: 'numeric', day: 'numeric', year: 'numeric' })
   return (
     <footer className="taskbar" aria-label="Taskbar" onClick={(event) => event.stopPropagation()}>
-      <button className={`start-orb ${startOpen ? 'pressed' : ''}`} type="button" onClick={onStart} aria-label="Start"><span aria-hidden="true">⊞</span></button>
+      <button className={`start-orb ${startOpen ? 'pressed' : ''}`} type="button" onClick={onStart} aria-label="Start"><WinIcon name="windows" /></button>
       <div className="task-buttons" aria-label="Open applications">
         {windows.map((win) => (
           <button
             key={win.id}
             type="button"
-            className={`task-button ${activeId === win.id && !win.minimized ? 'active' : ''} ${win.minimized ? 'minimized' : ''}`}
+            className={`task-button running ${activeId === win.id && !win.minimized ? 'active' : 'inactive'} ${win.minimized ? 'minimized' : ''}`}
             onClick={() => onWindowClick(win.id)}
             title={win.title}
             aria-label={`${win.title}${win.minimized ? ', minimized' : ''}`}
           >
-            <span aria-hidden="true">{win.icon}</span><span className="task-label">{win.title}</span>
+            <WinIcon name={win.icon} /><span className="task-label">{win.title}</span>
           </button>
         ))}
       </div>
       <div className="tray">
-        <span className="tray-icons" aria-hidden="true">▴　🔊　📶</span>
+        <span className="tray-icons" aria-hidden="true"><span className="tray-chevron">▴</span><WinIcon name="network" /><WinIcon name="volume" /></span>
         <time dateTime={now.toISOString()}><span>{time}</span><span>{date}</span></time>
       </div>
       <button type="button" className="show-desktop" onClick={onShowDesktop} aria-label="Show desktop" title="Show desktop" />

@@ -6,6 +6,7 @@ import { Window } from './components/Window'
 import { Taskbar } from './components/Taskbar'
 import { StartMenu } from './components/StartMenu'
 import { ApplicationContent } from './components/Applications'
+import { WinIcon } from './components/WinIcon'
 
 type MenuPosition = { x: number; y: number } | null
 
@@ -99,7 +100,8 @@ export function App() {
       hiddenForDesktop.current = windows.filter((win) => !win.minimized).map((win) => win.id)
       setWindows((current) => current.map((win) => ({ ...win, minimized: true })))
     } else {
-      setWindows((current) => current.map((win) => hiddenForDesktop.current.includes(win.id) ? { ...win, minimized: false } : win))
+      const windowsToRestore = [...hiddenForDesktop.current]
+      setWindows((current) => current.map((win) => windowsToRestore.includes(win.id) ? { ...win, minimized: false } : win))
       hiddenForDesktop.current = []
     }
   }
@@ -114,7 +116,7 @@ export function App() {
 
   return (
     <div className={`desktop wallpaper-${wallpaper}`} onClick={() => { setSelectedIcon(null); setStartOpen(false); setContextMenu(null) }} onContextMenu={openContextMenu}>
-      <div className="wallpaper-glow" aria-hidden="true"><span className="light-beam beam-one"/><span className="light-beam beam-two"/><span className="aero-ribbon ribbon-one"/><span className="aero-ribbon ribbon-two"/></div>
+      <div className="wallpaper-glow" aria-hidden="true"><span className="light-beam beam-one"/><span className="light-beam beam-two"/><span className="aero-ribbon ribbon-one"/><span className="aero-ribbon ribbon-two"/>{wallpaper === 'aero' && <WinIcon name="windowsLogo" className="wallpaper-logo" />}</div>
       <main className="desktop-icons" aria-label="Desktop icons">
         {desktopApps.map((app) => <DesktopIcon key={app.id} app={app} selected={selectedIcon === app.id} onSelect={() => setSelectedIcon(app.id)} onOpen={() => openApp(app.id)} />)}
       </main>

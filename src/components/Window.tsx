@@ -1,5 +1,6 @@
 import { useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import type { Bounds, WindowState } from '../types'
+import { WinIcon } from './WinIcon'
 
 type Props = {
   state: WindowState
@@ -42,7 +43,7 @@ export function Window({ state, active, children, onFocus, onClose, onMinimize, 
 
   return (
     <section
-      className={`window aero-window ${active ? 'active-window' : 'inactive'}`}
+      className={`window glass aero-window ${active ? 'active active-window' : 'inactive'}`}
       style={style}
       onMouseDown={onFocus}
       role="dialog"
@@ -57,7 +58,7 @@ export function Window({ state, active, children, onFocus, onClose, onMinimize, 
         onPointerCancel={stopDrag}
         onDoubleClick={onToggleMaximize}
       >
-        <div className="title-bar-text"><span className="tiny-title-icon">{state.icon}</span>{state.title}</div>
+        <div className="title-bar-text"><WinIcon name={state.icon} className="tiny-title-icon" />{state.title}</div>
         <div className="title-bar-controls" onDoubleClick={(event) => event.stopPropagation()}>
           <button type="button" aria-label="Minimize" onClick={onMinimize} />
           <button type="button" aria-label={state.maximized ? 'Restore' : 'Maximize'} onClick={onToggleMaximize} />

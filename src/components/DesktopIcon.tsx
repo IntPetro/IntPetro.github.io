@@ -1,4 +1,5 @@
 import type { AppMeta } from '../types'
+import { WinIcon } from './WinIcon'
 
 type Props = {
   app: AppMeta
@@ -17,7 +18,7 @@ export function DesktopIcon({ app, selected, onSelect, onOpen }: Props) {
       onKeyDown={(event) => { if (event.key === 'Enter') onOpen() }}
       aria-label={`${app.title}. Double-click to open.`}
     >
-      <span className={`app-icon app-icon-${app.id}`} aria-hidden="true">{app.icon}</span>
+      <WinIcon name={app.icon} className={`app-icon app-icon-${app.id}`} />
       <span>{app.title}</span>
     </button>
   )
