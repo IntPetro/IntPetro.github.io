@@ -134,56 +134,50 @@ code { user-select: text; font-family: Consolas, monospace; background: #eef3f8;
   display: flex;
   align-items: stretch;
   color: white;
-  background-color: rgba(7, 37, 64, .36);
+  /* Keep the glass tint light: stacked dark fills hide the actual backdrop. */
+  background-color: rgba(8, 28, 48, .18);
   background-image:
     linear-gradient(to bottom,
-      rgba(244, 252, 255, .46) 0,
-      rgba(190, 224, 244, .19) 1px,
-      rgba(63, 113, 149, .22) 2px,
-      rgba(35, 82, 116, .27) 47%,
-      rgba(1, 25, 49, .48) 49%,
-      rgba(3, 28, 54, .54) 70%,
-      rgba(18, 55, 83, .46) 100%),
-    linear-gradient(90deg,
-      rgba(67, 126, 165, .16),
-      rgba(5, 39, 67, .19) 42%,
-      rgba(29, 76, 108, .14) 74%,
-      rgba(0, 22, 43, .23));
-  border-top: 1px solid rgba(224, 245, 255, .88);
+      rgba(255, 255, 255, .24),
+      rgba(255, 255, 255, .11) 3px,
+      rgba(255, 255, 255, .035) 44%,
+      rgba(0, 12, 25, .07) 48%,
+      rgba(0, 12, 25, .11) 100%);
+  border-top: 1px solid rgba(232, 248, 255, .82);
   box-shadow:
-    0 -1px 5px rgba(0, 0, 0, .52),
-    inset 0 1px rgba(255, 255, 255, .22),
-    inset 0 -1px rgba(0, 0, 0, .58);
-  -webkit-backdrop-filter: blur(11px) saturate(132%) brightness(.88);
-  backdrop-filter: blur(11px) saturate(132%) brightness(.88);
+    0 -1px 0 rgba(0, 20, 40, .6),
+    0 -2px 3px rgba(0, 20, 40, .16),
+    inset 0 1px rgba(255, 255, 255, .18),
+    inset 0 -1px rgba(0, 10, 24, .35);
+  -webkit-backdrop-filter: blur(12px) saturate(115%);
+  backdrop-filter: blur(12px) saturate(115%);
 }
 .taskbar::before {
   content: "";
   position: absolute;
-  inset: 1px 0 auto;
-  height: 17px;
+  inset: 1px 0 0;
   pointer-events: none;
   background:
-    linear-gradient(100deg,
-      rgba(255,255,255,.03),
-      rgba(255,255,255,.14) 13%,
-      rgba(255,255,255,.035) 29%,
-      rgba(255,255,255,.1) 55%,
-      transparent 78%),
-    linear-gradient(to bottom, rgba(255,255,255,.12), transparent 70%);
-  opacity: .9;
+    linear-gradient(112deg,
+      transparent 5%, rgba(255,255,255,.035) 5.2%,
+      rgba(255,255,255,.1) 12%, transparent 12.2%,
+      transparent 33%, rgba(255,255,255,.055) 33.2%,
+      rgba(255,255,255,.015) 48%, transparent 48.2%,
+      transparent 70%, rgba(255,255,255,.045) 70.2%,
+      transparent 87%),
+    linear-gradient(to bottom, rgba(255,255,255,.08), transparent 45%);
 }
 .taskbar::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
-  height: 8px;
+  height: 3px;
   pointer-events: none;
-  background: linear-gradient(to bottom, transparent, rgba(0, 8, 19, .24));
+  background: linear-gradient(to bottom, transparent, rgba(0, 8, 19, .13));
 }
 .taskbar > * { position: relative; z-index: 1; }
 .start-orb {
-  flex: 0 0 62px; width: 62px; border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0; position: relative; overflow: visible; cursor: default;
+  flex: 0 0 62px; width: 62px; min-width: 0; border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0; position: relative; overflow: visible; cursor: default;
 }
 .start-orb img { position: absolute; width: 56px; height: 56px; left: 3px; bottom: -3px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0,0,0,.76)); transition: filter .12s ease, transform .08s ease; }
 .start-orb:hover img { filter: brightness(1.22) saturate(1.2) drop-shadow(0 0 7px rgba(78,220,255,.96)) drop-shadow(0 2px 2px rgba(0,0,0,.7)); }
@@ -229,6 +223,7 @@ code { user-select: text; font-family: Consolas, monospace; background: #eef3f8;
   right: 10px;
   bottom: 1px;
   height: 1px;
+  opacity: 1;
   pointer-events: none;
   background: rgba(102, 197, 239, .53);
   box-shadow: 0 0 4px rgba(62, 176, 232, .45);
@@ -287,7 +282,7 @@ code { user-select: text; font-family: Consolas, monospace; background: #eef3f8;
   padding: 0 8px 0 10px;
   gap: 9px;
   border-left: 1px solid rgba(0, 15, 31, .48);
-  background: linear-gradient(90deg, rgba(5,35,59,.07), rgba(0,18,37,.19));
+  background: linear-gradient(90deg, transparent, rgba(0,18,37,.06));
   box-shadow: inset 1px 0 rgba(255,255,255,.12);
   font-size: 12px;
   text-shadow: 0 1px 2px #000;
@@ -296,8 +291,10 @@ code { user-select: text; font-family: Consolas, monospace; background: #eef3f8;
 .tray-icons { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .tray-icons img { width: 16px; height: 16px; object-fit: contain; }
 .tray-chevron { font-size: 11px; color: #eef7fc; }
-.show-desktop { width: 14px; border: 0 !important; border-left: 1px solid rgba(224,244,255,.42) !important; border-radius: 0 !important; background: linear-gradient(90deg, rgba(255,255,255,.025), rgba(180,227,249,.18)) !important; box-shadow: inset 1px 0 rgba(0,0,0,.5), inset -1px 0 rgba(255,255,255,.1) !important; }
+.show-desktop { flex: 0 0 14px; width: 14px; min-width: 0; max-width: 14px; padding: 0; border: 0 !important; border-left: 1px solid rgba(224,244,255,.42) !important; border-radius: 0 !important; background: linear-gradient(90deg, rgba(255,255,255,.025), rgba(180,227,249,.18)) !important; box-shadow: inset 1px 0 rgba(0,0,0,.5), inset -1px 0 rgba(255,255,255,.1) !important; }
+.show-desktop::before, .show-desktop::after { content: none !important; }
 .show-desktop:hover { background: linear-gradient(90deg, rgba(145,216,247,.22), rgba(201,241,255,.48)) !important; box-shadow: inset 1px 0 rgba(0,0,0,.38), 0 0 7px rgba(126,218,255,.42) !important; }
+.show-desktop:active { background: linear-gradient(90deg, rgba(0,20,38,.22), rgba(167,214,237,.13)) !important; box-shadow: inset 1px 0 rgba(0,0,0,.65), inset 0 1px 3px rgba(0,0,0,.25) !important; }
 
 .start-menu {
   position: absolute; z-index: 9999; left: 6px; bottom: 40px; width: 456px; height: 484px; display: grid; grid-template-columns: 284px 172px; padding: 7px; border: 1px solid rgba(3,24,42,.96); border-radius: 7px 7px 0 0; background: linear-gradient(115deg, rgba(91,150,192,.82), rgba(22,70,107,.9) 57%, rgba(5,35,61,.94)); box-shadow: 0 0 0 1px rgba(255,255,255,.55) inset, 0 8px 25px rgba(0,0,0,.68); backdrop-filter: blur(15px) saturate(125%); animation: menu-in .12s ease-out; }
