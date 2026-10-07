@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { AppId, WindowState } from '../types'
 import { WinIcon } from './WinIcon'
+import aero from './AeroGlass.module.css'
 
 type Props = {
   windows: WindowState[]
@@ -18,6 +19,7 @@ export function Taskbar({ windows, activeId, startOpen, onStart, onWindowClick, 
   const date = now.toLocaleDateString([], { month: 'numeric', day: 'numeric', year: 'numeric' })
   return (
     <footer className="taskbar" aria-label="Taskbar" onClick={(event) => event.stopPropagation()}>
+      <span className={aero.surface} aria-hidden="true" />
       <button className={`start-orb ${startOpen ? 'pressed' : ''}`} type="button" onClick={onStart} aria-label="Start"><WinIcon name="windows" /></button>
       <div className="task-buttons" aria-label="Open applications">
         {windows.map((win) => (

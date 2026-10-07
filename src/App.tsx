@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { apps, appById } from './data/apps'
 import type { AppId, WindowState } from './types'
 import { DesktopIcon } from './components/DesktopIcon'
@@ -23,7 +23,17 @@ export function App() {
   const [contextMenu, setContextMenu] = useState<MenuPosition>(null)
   const [wallpaper, setWallpaperState] = useState(() => localStorage.getItem('portfolio-wallpaper') ?? 'aero')
   const zRef = useRef(20)
+  const contextMenuRef = useRef<HTMLUListElement>(null)
   const hiddenForDesktop = useRef<AppId[]>([])
+
+  useLayoutEffect(() => {
+    if (!contextMenu || !contextMenuRef.current) return
+    const { width, height } = contextMenuRef.current.getBoundingClientRect()
+    const taskbarHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--taskbar-height')) || 40
+    const x = Math.max(0, Math.min(contextMenu.x, window.innerWidth - width))
+    const y = Math.max(0, Math.min(contextMenu.y, window.innerHeight - taskbarHeight - height))
+    if (x !== contextMenu.x || y !== contextMenu.y) setContextMenu({ x, y })
+  }, [contextMenu])
 
   const setWallpaper = (value: string) => {
     setWallpaperState(value)
@@ -110,8 +120,7 @@ export function App() {
   const openContextMenu = (event: MouseEvent) => {
     event.preventDefault()
     setStartOpen(false)
-    const menuWidth = 220, menuHeight = 285
-    setContextMenu({ x: Math.min(event.clientX, window.innerWidth - menuWidth), y: Math.min(event.clientY, window.innerHeight - menuHeight - 46) })
+    setContextMenu({ x: event.clientX, y: event.clientY })
   }
 
   return (
@@ -125,9 +134,16 @@ export function App() {
           <ApplicationContent appId={win.id} onLaunch={openApp} onClose={() => closeWindow(win.id)} wallpaper={wallpaper} setWallpaper={setWallpaper} />
         </Window>)}
       </div>
-      {contextMenu && <div className="context-menu" style={{ left: contextMenu.x, top: contextMenu.y }} role="menu" onClick={(event) => event.stopPropagation()}>
-        <button type="button">View <span>▶</span></button><button type="button">Sort by <span>▶</span></button><button type="button" onClick={() => setContextMenu(null)}>Refresh</button><hr/><button type="button" disabled>Paste</button><button type="button" disabled>Paste shortcut</button><hr/><button type="button">New <span>▶</span></button><hr/><button type="button" onClick={() => openApp('personalize')}>Personalize</button><button type="button" onClick={() => openApp('properties')}>Properties</button>
-      </div>}
+      {contextMenu && <ul ref={contextMenuRef} className="context-menu" style={{ left: contextMenu.x, top: contextMenu.y }} role="menu" aria-label="Desktop context menu" onClick={(event) => event.stopPropagation()}>
+        <li role="menuitem"><button type="button">View <span>▶</span></button></li>
+        <li role="menuitem"><button type="button">Sort by <span>▶</span></button></li>
+        <li role="menuitem" className="has-divider"><button type="button" onClick={() => setContextMenu(null)}>Refresh</button></li>
+        <li role="menuitem" aria-disabled="true"><button type="button" disabled>Paste</button></li>
+        <li role="menuitem" aria-disabled="true" className="has-divider"><button type="button" disabled>Paste shortcut</button></li>
+        <li role="menuitem" className="has-divider"><button type="button">New <span>▶</span></button></li>
+        <li role="menuitem"><WinIcon name="personalize" className="context-icon" /><button type="button" onClick={() => openApp('personalize')}>Personalize</button></li>
+        <li role="menuitem"><WinIcon name="properties" className="context-icon" /><button type="button" onClick={() => openApp('properties')}>Properties</button></li>
+      </ul>}
       {startOpen && <StartMenu onLaunch={openApp} onClose={() => setStartOpen(false)} />}
       <Taskbar windows={windows} activeId={activeId} startOpen={startOpen} onStart={() => { setStartOpen((open) => !open); setContextMenu(null) }} onWindowClick={taskbarClick} onShowDesktop={showDesktop} />
     </div>
