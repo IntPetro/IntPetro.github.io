@@ -25,6 +25,7 @@ export function Taskbar({ windows, activeId, startOpen, onStart, onWindowClick, 
         {windows.map((win) => (
           <button
             key={win.id}
+            data-window-id={win.id}
             type="button"
             className={`task-button running ${activeId === win.id && !win.minimized ? 'active' : 'inactive'} ${win.minimized ? 'minimized' : ''}`}
             onClick={() => onWindowClick(win.id)}

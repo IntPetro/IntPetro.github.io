@@ -1,4 +1,4 @@
-import { useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import type { Bounds, WindowState } from '../types'
 import { WinIcon } from './WinIcon'
 
@@ -8,13 +8,85 @@ type Props = {
   children: ReactNode
   onFocus: () => void
   onClose: () => void
+  onClosed: () => void
   onMinimize: () => void
   onToggleMaximize: () => void
   onMove: (bounds: Pick<Bounds, 'x' | 'y'>) => void
 }
 
-export function Window({ state, active, children, onFocus, onClose, onMinimize, onToggleMaximize, onMove }: Props) {
+export function Window({ state, active, children, onFocus, onClose, onClosed, onMinimize, onToggleMaximize, onMove }: Props) {
   const dragRef = useRef<{ pointerId: number; startX: number; startY: number; originX: number; originY: number } | null>(null)
+  const windowRef = useRef<HTMLElement>(null)
+  const animationRef = useRef<Animation | null>(null)
+  const previousRef = useRef<{ minimized: boolean; maximized: boolean; bounds: DOMRect } | null>(null)
+  const closedRef = useRef(onClosed)
+  closedRef.current = onClosed
+
+  useLayoutEffect(() => () => {
+    animationRef.current?.cancel()
+    previousRef.current = null
+  }, [])
+
+  useLayoutEffect(() => {
+    const element = windowRef.current
+    if (!element) return
+    // Presentation only: the manager's state changes immediately. Cancel an
+    // interrupted animation so rapid taskbar clicks cannot leave a ghost window.
+    const interrupted = animationRef.current?.playState === 'running'
+      ? { opacity: getComputedStyle(element).opacity, transform: getComputedStyle(element).transform }
+      : null
+    animationRef.current?.cancel()
+    animationRef.current = null
+    element.hidden = false
+    const bounds = element.getBoundingClientRect()
+    const previous = previousRef.current
+    previousRef.current = { minimized: state.minimized, maximized: state.maximized, bounds }
+    const finish = () => {
+      if (state.closing) closedRef.current()
+      else if (state.minimized) element.hidden = true
+    }
+    if (state.minimized && previous?.minimized && !state.closing) {
+      finish()
+      return
+    }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !element.animate) {
+      finish()
+      return
+    }
+
+    const normal = { opacity: 1, transform: 'translate(0, 0) scale(1)' }
+    const opening = { opacity: 0, transform: 'translate(0, 12px) scale(.94)' }
+    let frames: Keyframe[] | undefined
+    let duration = 180
+    if (state.closing) {
+      duration = 140
+      frames = [interrupted ?? normal, { opacity: 0, transform: 'translate(0, 8px) scale(.96)' }]
+    } else if (state.minimized || previous?.minimized) {
+      const slot = document.querySelector(`[data-window-id="${state.id}"]`)?.getBoundingClientRect()
+      const x = (slot ? slot.x + slot.width / 2 : bounds.x + bounds.width / 2) - (bounds.x + bounds.width / 2)
+      const y = (slot ? slot.y + slot.height / 2 : innerHeight) - (bounds.y + bounds.height / 2)
+      const atTaskbar = { opacity: 0, transform: `translate(${x}px, ${y}px) scale(.12, .06)` }
+      duration = 220
+      frames = state.minimized ? [interrupted ?? normal, atTaskbar] : [interrupted ?? atTaskbar, normal]
+    } else if (!previous) {
+      frames = [opening, normal]
+    } else if (previous.maximized !== state.maximized) {
+      const old = previous.bounds
+      const x = old.x + old.width / 2 - (bounds.x + bounds.width / 2)
+      const y = old.y + old.height / 2 - (bounds.y + bounds.height / 2)
+      duration = 220
+      frames = [{ opacity: 1, transform: `translate(${x}px, ${y}px) scale(${old.width / bounds.width}, ${old.height / bounds.height})` }, normal]
+    }
+    if (!frames) return
+    const animation = element.animate(frames, { duration, easing: 'cubic-bezier(.2,.65,.3,1)', fill: 'both' })
+    animationRef.current = animation
+    void animation.finished.then(() => {
+      if (animationRef.current !== animation) return
+      finish()
+      animation.cancel()
+      animationRef.current = null
+    }, () => { /* Superseded by another window action or unmount. */ })
+  }, [state.id, state.minimized, state.maximized, state.closing, state.x, state.y, state.width, state.height])
 
   const startDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (state.maximized || window.innerWidth <= 720 || (event.target as HTMLElement).closest('.title-bar-controls')) return
@@ -36,19 +108,21 @@ export function Window({ state, active, children, onFocus, onClose, onMinimize, 
     if (dragRef.current?.pointerId === event.pointerId) dragRef.current = null
   }
 
-  if (state.minimized) return null
   const style = state.maximized
     ? { left: 0, top: 0, width: '100vw', height: 'calc(100vh - 46px)', zIndex: state.z }
     : { left: state.x, top: state.y, width: state.width, height: state.height, zIndex: state.z }
 
   return (
     <section
+      ref={windowRef}
       className={`window glass aero-window ${active ? 'active active-window' : 'inactive'}`}
       style={style}
       onMouseDown={onFocus}
       role="dialog"
       aria-label={state.title}
       aria-modal="false"
+      aria-hidden={state.minimized || state.closing || undefined}
+      inert={state.minimized || state.closing || undefined}
     >
       <div
         className="title-bar"

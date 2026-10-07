@@ -9,6 +9,7 @@ export type WindowState = Bounds & {
   title: string
   icon: IconName
   minimized: boolean
+  closing?: boolean
   maximized: boolean
   restoreBounds?: Bounds
   z: number

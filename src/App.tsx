@@ -51,7 +51,7 @@ export function App() {
     setWindows((current) => {
       const existing = current.find((win) => win.id === id)
       zRef.current += 1
-      if (existing) return current.map((win) => win.id === id ? { ...win, minimized: false, z: zRef.current } : win)
+      if (existing) return current.map((win) => win.id === id ? { ...win, minimized: false, closing: false, z: zRef.current } : win)
       const app = appById[id]
       const width = Math.min(app.size.width, Math.max(320, window.innerWidth - 24))
       const height = Math.min(app.size.height, Math.max(240, window.innerHeight - 58))
@@ -84,13 +84,14 @@ export function App() {
     return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize) }
   }, [])
 
-  const visible = windows.filter((win) => !win.minimized)
+  const visible = windows.filter((win) => !win.minimized && !win.closing)
   const activeId = visible.length ? visible.reduce((a, b) => a.z > b.z ? a : b).id : undefined
 
   const closeWindow = (id: AppId) => {
-    setWindows((current) => current.filter((win) => win.id !== id))
+    setWindows((current) => current.map((win) => win.id === id ? { ...win, closing: true } : win))
     if (window.location.hash === `#${id}`) history.replaceState(null, '', window.location.pathname)
   }
+  const finishClose = (id: AppId) => setWindows((current) => current.filter((win) => win.id !== id || !win.closing))
   const minimizeWindow = (id: AppId) => setWindows((current) => current.map((win) => win.id === id ? { ...win, minimized: true } : win))
   const toggleMaximize = (id: AppId) => setWindows((current) => current.map((win) => {
     if (win.id !== id) return win
@@ -124,13 +125,15 @@ export function App() {
   }
 
   return (
-    <div className={`desktop wallpaper-${wallpaper}`} onClick={() => { setSelectedIcon(null); setStartOpen(false); setContextMenu(null) }} onContextMenu={openContextMenu}>
-      <div className="wallpaper-glow" aria-hidden="true"><span className="light-beam beam-one"/><span className="light-beam beam-two"/><span className="aero-ribbon ribbon-one"/><span className="aero-ribbon ribbon-two"/>{wallpaper === 'aero' && <WinIcon name="windowsLogo" className="wallpaper-logo" />}</div>
+    <div className="desktop" onClick={() => { setSelectedIcon(null); setStartOpen(false); setContextMenu(null) }} onContextMenu={openContextMenu}>
+      {['aero', 'dusk', 'night'].map((theme) => <div key={theme} className={`wallpaper-layer wallpaper-${theme} ${wallpaper === theme ? 'current-wallpaper' : ''}`} aria-hidden="true">
+        <div className="wallpaper-glow"><span className="light-beam beam-one"/><span className="light-beam beam-two"/><span className="aero-ribbon ribbon-one"/><span className="aero-ribbon ribbon-two"/>{theme === 'aero' && <WinIcon name="windowsLogo" className="wallpaper-logo" />}</div>
+      </div>)}
       <main className="desktop-icons" aria-label="Desktop icons">
         {desktopApps.map((app) => <DesktopIcon key={app.id} app={app} selected={selectedIcon === app.id} onSelect={() => setSelectedIcon(app.id)} onOpen={() => openApp(app.id)} />)}
       </main>
       <div className="window-layer" onContextMenu={(event) => event.stopPropagation()}>
-        {windows.map((win) => <Window key={win.id} state={win} active={activeId === win.id} onFocus={() => focusWindow(win.id)} onClose={() => closeWindow(win.id)} onMinimize={() => minimizeWindow(win.id)} onToggleMaximize={() => toggleMaximize(win.id)} onMove={(pos) => moveWindow(win.id, pos)}>
+        {windows.map((win) => <Window key={win.id} state={win} active={activeId === win.id} onFocus={() => focusWindow(win.id)} onClose={() => closeWindow(win.id)} onClosed={() => finishClose(win.id)} onMinimize={() => minimizeWindow(win.id)} onToggleMaximize={() => toggleMaximize(win.id)} onMove={(pos) => moveWindow(win.id, pos)}>
           <ApplicationContent appId={win.id} onLaunch={openApp} onClose={() => closeWindow(win.id)} wallpaper={wallpaper} setWallpaper={setWallpaper} />
         </Window>)}
       </div>
@@ -145,7 +148,7 @@ export function App() {
         <li role="menuitem"><WinIcon name="properties" className="context-icon" /><button type="button" onClick={() => openApp('properties')}>Properties</button></li>
       </ul>}
       {startOpen && <StartMenu onLaunch={openApp} onClose={() => setStartOpen(false)} />}
-      <Taskbar windows={windows} activeId={activeId} startOpen={startOpen} onStart={() => { setStartOpen((open) => !open); setContextMenu(null) }} onWindowClick={taskbarClick} onShowDesktop={showDesktop} />
+      <Taskbar windows={windows.filter((win) => !win.closing)} activeId={activeId} startOpen={startOpen} onStart={() => { setStartOpen((open) => !open); setContextMenu(null) }} onWindowClick={taskbarClick} onShowDesktop={showDesktop} />
     </div>
   )
 }
