@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
 import type { AppId, WindowState } from '../types'
 import { WinIcon } from './WinIcon'
 import aero from './AeroGlass.module.css'
+import { SystemTray } from './SystemTray'
 
 type Props = {
   windows: WindowState[]
@@ -10,13 +10,11 @@ type Props = {
   onStart: () => void
   onWindowClick: (id: AppId) => void
   onShowDesktop: () => void
+  onLaunch: (id: AppId) => void
+  onTrayOpen: () => void
 }
 
-export function Taskbar({ windows, activeId, startOpen, onStart, onWindowClick, onShowDesktop }: Props) {
-  const [now, setNow] = useState(new Date())
-  useEffect(() => { const timer = window.setInterval(() => setNow(new Date()), 1000); return () => clearInterval(timer) }, [])
-  const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-  const date = now.toLocaleDateString([], { month: 'numeric', day: 'numeric', year: 'numeric' })
+export function Taskbar({ windows, activeId, startOpen, onStart, onWindowClick, onShowDesktop, onLaunch, onTrayOpen }: Props) {
   return (
     <footer className="taskbar" aria-label="Taskbar" onClick={(event) => event.stopPropagation()}>
       <span className={aero.surface} aria-hidden="true" />
@@ -36,10 +34,7 @@ export function Taskbar({ windows, activeId, startOpen, onStart, onWindowClick, 
           </button>
         ))}
       </div>
-      <div className="tray">
-        <span className="tray-icons" aria-hidden="true"><span className="tray-chevron">▴</span><WinIcon name="network" /><WinIcon name="volume" /></span>
-        <time dateTime={now.toISOString()}><span>{time}</span><span>{date}</span></time>
-      </div>
+      <SystemTray onLaunch={onLaunch} onOpen={onTrayOpen} />
       <button type="button" className="show-desktop" onClick={onShowDesktop} aria-label="Show desktop" title="Show desktop" />
     </footer>
   )

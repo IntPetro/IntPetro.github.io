@@ -148,7 +148,7 @@ export function App() {
         <li role="menuitem"><WinIcon name="properties" className="context-icon" /><button type="button" onClick={() => openApp('properties')}>Properties</button></li>
       </ul>}
       {startOpen && <StartMenu onLaunch={openApp} onClose={() => setStartOpen(false)} />}
-      <Taskbar windows={windows.filter((win) => !win.closing)} activeId={activeId} startOpen={startOpen} onStart={() => { setStartOpen((open) => !open); setContextMenu(null) }} onWindowClick={taskbarClick} onShowDesktop={showDesktop} />
+      <Taskbar windows={windows.filter((win) => !win.closing)} activeId={activeId} startOpen={startOpen} onStart={() => { setStartOpen((open) => !open); setContextMenu(null) }} onWindowClick={taskbarClick} onShowDesktop={showDesktop} onLaunch={openApp} onTrayOpen={() => { setStartOpen(false); setContextMenu(null) }} />
     </div>
   )
 }
