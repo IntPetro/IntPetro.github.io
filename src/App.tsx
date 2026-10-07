@@ -135,12 +135,12 @@ export function App() {
         </Window>)}
       </div>
       {contextMenu && <ul ref={contextMenuRef} className="context-menu" style={{ left: contextMenu.x, top: contextMenu.y }} role="menu" aria-label="Desktop context menu" onClick={(event) => event.stopPropagation()}>
-        <li role="menuitem"><button type="button">View <span>▶</span></button></li>
-        <li role="menuitem"><button type="button">Sort by <span>▶</span></button></li>
+        <li role="menuitem"><button type="button">View <span className="menu-arrow" aria-hidden="true" /></button></li>
+        <li role="menuitem"><button type="button">Sort by <span className="menu-arrow" aria-hidden="true" /></button></li>
         <li role="menuitem" className="has-divider"><button type="button" onClick={() => setContextMenu(null)}>Refresh</button></li>
         <li role="menuitem" aria-disabled="true"><button type="button" disabled>Paste</button></li>
         <li role="menuitem" aria-disabled="true" className="has-divider"><button type="button" disabled>Paste shortcut</button></li>
-        <li role="menuitem" className="has-divider"><button type="button">New <span>▶</span></button></li>
+        <li role="menuitem" className="has-divider"><button type="button">New <span className="menu-arrow" aria-hidden="true" /></button></li>
         <li role="menuitem"><WinIcon name="personalize" className="context-icon" /><button type="button" onClick={() => openApp('personalize')}>Personalize</button></li>
         <li role="menuitem"><WinIcon name="properties" className="context-icon" /><button type="button" onClick={() => openApp('properties')}>Properties</button></li>
       </ul>}

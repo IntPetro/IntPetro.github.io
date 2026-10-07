@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { apps } from '../data/apps'
 import type { AppId } from '../types'
 import { WinIcon } from './WinIcon'
+import aero from './AeroGlass.module.css'
 
 type Props = { onLaunch: (id: AppId) => void; onClose: () => void }
 
@@ -12,6 +13,7 @@ export function StartMenu({ onLaunch, onClose }: Props) {
   const results = useMemo(() => apps.filter((app) => !query || `${app.title} ${app.keywords}`.toLowerCase().includes(query.toLowerCase())).slice(0, 8), [query])
   return (
     <aside className="start-menu" role="menu" aria-label="Start menu" onClick={(event) => event.stopPropagation()}>
+      <span className={aero.surface} aria-hidden="true" />
       <div className="start-menu-main">
         <div className="start-programs">
           {results.length ? results.map((app) => (
