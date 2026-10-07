@@ -21,6 +21,9 @@ export function Window({ state, active, children, onFocus, onClose, onClosed, on
   const previousRef = useRef<{ minimized: boolean; maximized: boolean; bounds: DOMRect } | null>(null)
   const closedRef = useRef(onClosed)
   closedRef.current = onClosed
+  const appearanceRef = useRef(active)
+  if (!state.closing) appearanceRef.current = active
+  const visuallyActive = state.closing ? appearanceRef.current : active
 
   useLayoutEffect(() => () => {
     animationRef.current?.cancel()
@@ -37,13 +40,23 @@ export function Window({ state, active, children, onFocus, onClose, onClosed, on
       : null
     animationRef.current?.cancel()
     animationRef.current = null
+    const wasHidden = element.hidden
     element.hidden = false
     const bounds = element.getBoundingClientRect()
     const previous = previousRef.current
     previousRef.current = { minimized: state.minimized, maximized: state.maximized, bounds }
     const finish = () => {
-      if (state.closing) closedRef.current()
+      if (state.closing) {
+        // Removing an animation restores its underlying opacity/transform.
+        // Hide first, since React may commit the unmount on a later frame.
+        element.hidden = true
+        closedRef.current()
+      }
       else if (state.minimized) element.hidden = true
+    }
+    if (state.closing && wasHidden) {
+      finish()
+      return
     }
     if (state.minimized && previous?.minimized && !state.closing) {
       finish()
@@ -60,7 +73,11 @@ export function Window({ state, active, children, onFocus, onClose, onClosed, on
     let duration = 180
     if (state.closing) {
       duration = 140
-      frames = [interrupted ?? normal, { opacity: 0, transform: 'translate(0, 8px) scale(.96)' }]
+      const from = interrupted ?? normal
+      const pose = from.transform === 'none' ? normal.transform : from.transform
+      // Shrink from the current visual pose, including an interrupted restore;
+      // never expand a partly restored window back to full size while closing.
+      frames = [from, { opacity: 0, transform: `${pose} translate(0, 6px) scale(.96)` }]
     } else if (state.minimized || previous?.minimized) {
       const slot = document.querySelector(`[data-window-id="${state.id}"]`)?.getBoundingClientRect()
       const x = (slot ? slot.x + slot.width / 2 : bounds.x + bounds.width / 2) - (bounds.x + bounds.width / 2)
@@ -115,7 +132,7 @@ export function Window({ state, active, children, onFocus, onClose, onClosed, on
   return (
     <section
       ref={windowRef}
-      className={`window glass aero-window ${active ? 'active active-window' : 'inactive'}`}
+      className={`window glass aero-window ${visuallyActive ? 'active active-window' : 'inactive'}`}
       style={style}
       onMouseDown={onFocus}
       role="dialog"
