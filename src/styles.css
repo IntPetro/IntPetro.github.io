@@ -49,9 +49,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .light-beam { position: absolute; display: block; width: 180%; height: 26%; left: -30%; transform: rotate(-18deg); filter: blur(10px); opacity: .28; border-radius: 50%; }
 .beam-one { top: 36%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.85), rgba(120,246,255,.25), transparent); }
 .beam-two { top: 55%; left: -10%; transform: rotate(14deg); background: linear-gradient(90deg, transparent, rgba(255,250,205,.55), rgba(255,255,255,.12), transparent); }
-.aero-ribbon { position: absolute; display: block; border: 5px solid rgba(255,255,255,.5); border-left-color: transparent; border-bottom-color: transparent; filter: drop-shadow(0 0 6px rgba(79,239,255,.9)); opacity: .7; }
-.ribbon-one { width: 55vw; height: 29vw; right: -5vw; bottom: 12vh; border-radius: 60% 10% 58% 20%; transform: rotate(-20deg) skew(-18deg); }
-.ribbon-two { width: 42vw; height: 18vw; right: 3vw; bottom: 9vh; border-color: rgba(183,240,255,.34); border-left-color: transparent; border-bottom-color: transparent; border-radius: 55%; transform: rotate(20deg); }
+.wallpaper-ribbons { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.wallpaper-wave { stroke-linecap: round; }
+.wave-edge { stroke-width: 2; opacity: .65; }
+.wave-glow { stroke-width: 14; opacity: .11; }
+.wallpaper-wave-2 .wave-edge { stroke-width: 1.2; opacity: .33; }
+.wallpaper-wave-2 .wave-glow { opacity: .07; }
+.wallpaper-wave-3 .wave-edge { stroke-width: .8; opacity: .2; }
+.wallpaper-wave-3 .wave-glow { opacity: .04; }
 .wallpaper-logo { position: absolute; left: 52%; top: 44%; width: clamp(190px, 21vw, 360px); height: auto; transform: translate(-50%,-50%); filter: drop-shadow(0 3px 4px rgba(0,51,104,.35)); }
 
 .desktop-icons {

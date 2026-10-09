@@ -7,6 +7,7 @@ import { Taskbar } from './components/Taskbar'
 import { StartMenu } from './components/StartMenu'
 import { ApplicationContent } from './components/Applications'
 import { WinIcon } from './components/WinIcon'
+import { WallpaperRibbons } from './components/WallpaperRibbons'
 
 type MenuPosition = { x: number; y: number } | null
 
@@ -127,7 +128,7 @@ export function App() {
   return (
     <div className="desktop" onClick={() => { setSelectedIcon(null); setStartOpen(false); setContextMenu(null) }} onContextMenu={openContextMenu}>
       {['aero', 'dusk', 'night'].map((theme) => <div key={theme} className={`wallpaper-layer wallpaper-${theme} ${wallpaper === theme ? 'current-wallpaper' : ''}`} aria-hidden="true">
-        <div className="wallpaper-glow"><span className="light-beam beam-one"/><span className="light-beam beam-two"/><span className="aero-ribbon ribbon-one"/><span className="aero-ribbon ribbon-two"/>{theme === 'aero' && <WinIcon name="windowsLogo" className="wallpaper-logo" />}</div>
+        <div className="wallpaper-glow"><span className="light-beam beam-one"/><span className="light-beam beam-two"/><WallpaperRibbons active={wallpaper === theme} />{theme === 'aero' && <WinIcon name="windowsLogo" className="wallpaper-logo" />}</div>
       </div>)}
       <main className="desktop-icons" aria-label="Desktop icons">
         {desktopApps.map((app) => <DesktopIcon key={app.id} app={app} selected={selectedIcon === app.id} onSelect={() => setSelectedIcon(app.id)} onOpen={() => openApp(app.id)} />)}
