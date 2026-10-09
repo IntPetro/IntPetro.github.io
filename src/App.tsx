@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { apps, appById } from './data/apps'
-import type { AppId, WindowState } from './types'
+import type { AppId, PowerAction, WindowState } from './types'
 import { DesktopIcon } from './components/DesktopIcon'
 import { Window } from './components/Window'
 import { Taskbar } from './components/Taskbar'
@@ -17,7 +17,7 @@ function nextPosition(index: number, width: number, height: number) {
   return { x, y }
 }
 
-export function App() {
+export function App({ onPower }: { onPower: (action: PowerAction) => void }) {
   const [windows, setWindows] = useState<WindowState[]>([])
   const [selectedIcon, setSelectedIcon] = useState<AppId | null>(null)
   const [startOpen, setStartOpen] = useState(false)
@@ -125,6 +125,13 @@ export function App() {
     setContextMenu({ x: event.clientX, y: event.clientY })
   }
 
+  const powerAction = (action: PowerAction) => {
+    setStartOpen(false)
+    setContextMenu(null)
+    history.replaceState(null, '', window.location.pathname + window.location.search)
+    onPower(action)
+  }
+
   return (
     <div className="desktop" onClick={() => { setSelectedIcon(null); setStartOpen(false); setContextMenu(null) }} onContextMenu={openContextMenu}>
       {['aero', 'dusk', 'night'].map((theme) => <div key={theme} className={`wallpaper-layer wallpaper-${theme} ${wallpaper === theme ? 'current-wallpaper' : ''}`} aria-hidden="true">
@@ -148,7 +155,7 @@ export function App() {
         <li role="menuitem"><WinIcon name="personalize" className="context-icon" /><button type="button" onClick={() => openApp('personalize')}>Personalize</button></li>
         <li role="menuitem"><WinIcon name="properties" className="context-icon" /><button type="button" onClick={() => openApp('properties')}>Properties</button></li>
       </ul>}
-      {startOpen && <StartMenu onLaunch={openApp} onClose={() => setStartOpen(false)} />}
+      {startOpen && <StartMenu onLaunch={openApp} onClose={() => setStartOpen(false)} onPower={powerAction} />}
       <Taskbar windows={windows.filter((win) => !win.closing)} activeId={activeId} startOpen={startOpen} onStart={() => { setStartOpen((open) => !open); setContextMenu(null) }} onWindowClick={taskbarClick} onShowDesktop={showDesktop} onLaunch={openApp} onTrayOpen={() => { setStartOpen(false); setContextMenu(null) }} />
     </div>
   )

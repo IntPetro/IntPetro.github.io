@@ -9,7 +9,7 @@ export const win7Icons = {
   cmd: '/icons/win7/cmd.png',
   run: '/icons/win7/run.png',
   windows: '/icons/win7/windows.png',
-  windowsLogo: '/icons/win7/windows-logo.png',
+  windowsLogo: '/icons/win7/windows-logo-hd.svg',
   properties: '/icons/win7/properties.png',
   personalize: '/icons/win7/personalize.png',
   folder: '/icons/win7/folder.png',

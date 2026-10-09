@@ -1,0 +1,33 @@
+.screen { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden; color: #fff; background: #000; font: 16px/1.4 "Segoe UI", Tahoma, sans-serif; user-select: none; }
+.bootCenter { position: absolute; top: 52%; left: 50%; width: min(320px, 90vw); transform: translate(-50%, -50%); text-align: center; }
+.bootMark { position: relative; width: 128px; height: 128px; margin: 0 auto 32px; }
+.bootLogo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; animation: flag-form 2.1s ease-out both; filter: drop-shadow(0 0 8px #b9def84d); }
+.bootCenter p { margin: 0; font-size: 24px; font-weight: 300; letter-spacing: .15px; }
+.spark { position: absolute; z-index: 1; left: 50%; top: 50%; width: 8px; height: 8px; border-radius: 50%; background: var(--spark-color); box-shadow: 0 0 10px 4px var(--spark-color); animation: spark-gather 1.9s cubic-bezier(.2,.7,.4,1) both; }
+.red { --spark-color: #ff5630; --from-x: -85px; --from-y: -58px; --to-x: -27px; --to-y: -26px; }
+.green { --spark-color: #a3e943; --from-x: 78px; --from-y: -55px; --to-x: 27px; --to-y: -22px; animation-delay: .12s; }
+.blue { --spark-color: #43c7ff; --from-x: -78px; --from-y: 58px; --to-x: -32px; --to-y: 24px; animation-delay: .06s; }
+.gold { --spark-color: #ffd754; --from-x: 80px; --from-y: 60px; --to-x: 23px; --to-y: 28px; animation-delay: .18s; }
+.bootFooter { position: absolute; bottom: 8%; width: 100%; color: #969696; text-align: center; font-size: 12px; }
+.screen .skip { position: absolute; right: 20px; bottom: 18px; min-width: 0; height: auto; padding: 5px 9px; border: 1px solid transparent; border-radius: 2px; background: transparent; box-shadow: none; color: #bbb; font-size: 12px; cursor: pointer; }
+.screen .skip::before, .screen .skip::after { content: none; }
+.screen .skip:hover, .screen .skip:focus-visible { border-color: #ffffff70; background: #ffffff14; color: #fff; outline: 1px solid #fff; outline-offset: 2px; }
+.session { background: radial-gradient(ellipse at 32% 112%, #e0ffffb3, transparent 47%), radial-gradient(ellipse at 50% 110%, #46c8ef80, transparent 68%), linear-gradient(140deg, #062956, #146bab 52%, #064882); animation: session-in .25s ease-out both; }
+.session::before { content: ""; position: absolute; width: 140%; height: 40%; left: -25%; bottom: -22%; border: 2px solid #b9edff5e; border-radius: 50%; transform: rotate(-15deg); box-shadow: 0 -3px 14px #b9edff33; }
+.sessionCenter { display: flex; align-items: center; gap: 12px; margin-top: -30px; }
+.sessionCenter p { margin: 0; font-size: 23px; font-weight: 300; text-shadow: 0 1px 3px #003460; }
+.spinner { width: 21px; height: 21px; border: 2px solid #ffffff40; border-top-color: #fff; border-right-color: #d0edff; border-radius: 50%; animation: power-spin .85s linear infinite; }
+.sessionBrand { position: absolute; bottom: 8%; display: flex; align-items: center; gap: 7px; text-shadow: 0 1px 3px #003460; }
+.sessionBrand img { width: 43px; height: 43px; object-fit: contain; }
+.sessionBrand span { font-size: 27px; font-weight: 300; }
+.sessionBrand b { font-weight: 400; }
+.offContent { display: flex; flex-direction: column; align-items: center; gap: 15px; padding: 24px; text-align: center; color: #a8a8a8; animation: session-in .2s ease-out; }
+.offContent p { margin: 0; font-size: 16px; }
+.offContent button { min-width: 100px; }
+.offContent small { margin-top: 8px; max-width: 290px; font-size: 12px; line-height: 1.6; color: #777; }
+@keyframes flag-form { 0%, 45% { opacity: 0; transform: scale(.85); } 85%, 100% { opacity: 1; transform: scale(1); } }
+@keyframes spark-gather { 0% { opacity: 0; transform: translate(var(--from-x), var(--from-y)) scale(.5); } 18% { opacity: .9; } 62% { opacity: 1; transform: translate(var(--to-x), var(--to-y)); } 100% { opacity: 0; transform: translate(var(--to-x), var(--to-y)) scale(.4); } }
+@keyframes power-spin { to { transform: rotate(360deg); } }
+@keyframes session-in { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 460px) { .bootCenter { top: 50%; } .bootCenter p { font-size: 22px; } .screen .skip { right: 12px; bottom: 12px; } }
+@media (prefers-reduced-motion: reduce) { .spark { display: none; } .bootLogo { animation: none; opacity: 1; transform: none; } .session, .offContent { animation: none; } .spinner { animation: none; } }

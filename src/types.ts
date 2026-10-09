@@ -1,5 +1,7 @@
 import type { IconName } from './data/icons'
 
+export type PowerAction = 'shutdown' | 'restart'
+
 export type AppId = 'about' | 'projects' | 'experience' | 'skills' | 'resume' | 'contact' | 'computer' | 'cmd' | 'run' | 'winver' | 'properties' | 'personalize'
 
 export type Bounds = { x: number; y: number; width: number; height: number }

@@ -33,7 +33,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   overflow: hidden;
   isolation: isolate;
   background: #0b4f95;
+  animation: desktop-start .3s ease-out;
 }
+@keyframes desktop-start { from { opacity: 0; } to { opacity: 1; } }
 
 .wallpaper-aero {
   background:
@@ -297,11 +299,12 @@ code { user-select: text; font-family: Consolas, monospace; background: #eef3f8;
 .start-menu-side > button { box-sizing: border-box; display: block; width: 100%; max-width: 100%; min-width: 0; height: 31px; padding: 0 8px; color: #fff; text-shadow: 0 1px 2px #000; text-align: left; white-space: nowrap; border: 1px solid transparent !important; border-radius: 3px; background: transparent !important; box-shadow: none !important; }
 .start-menu-side > button:hover, .start-menu-side > button:focus-visible { border-color: rgba(195,225,246,.62) !important; background: linear-gradient(rgba(150,210,246,.36), rgba(24,83,126,.38)) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.09) !important; }
 .shutdown-row { position: absolute; left: 8px; right: 8px; bottom: 6px; display: flex; justify-content: flex-start; }
-.shutdown-row button { box-sizing: border-box; min-width: 0; height: 25px; color: #fff; text-shadow: 0 1px #000; border: 1px solid #102d42 !important; background: linear-gradient(#ffffff5c,#ffffff26 46%,#00000021 50%,#ffffff21) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3) !important; }
-.shutdown-row button::before, .shutdown-row button::after { content: none !important; }
-.shutdown-row button:hover { background: linear-gradient(#ffffff80,#ffffff40 46%,#3091c34d 50%,#ffffff3b) !important; }
-.shutdown-row button:first-child { border-radius: 3px 0 0 3px; }
-.shutdown-row button:last-child { min-width: 26px; border-left: 0; border-radius: 0 3px 3px 0; }
+.shutdown-row > button { box-sizing: border-box; min-width: 0; height: 25px; color: #fff; text-shadow: 0 1px #000; border: 1px solid #102d42 !important; background: linear-gradient(#ffffff5c,#ffffff26 46%,#00000021 50%,#ffffff21) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3) !important; }
+.shutdown-row > button::before, .shutdown-row > button::after { content: none !important; }
+.shutdown-row > button:hover, .shutdown-row > button[aria-expanded="true"] { background: linear-gradient(#ffffff80,#ffffff40 46%,#3091c34d 50%,#ffffff3b) !important; }
+.shutdown-row > button:first-child { border-radius: 3px 0 0 3px; }
+.shutdown-row > button:nth-child(2) { min-width: 26px; border-left: 0; border-radius: 0 3px 3px 0; }
+.mobile-power-row { display: none; }
 
 /* Keep 7.css menu behavior; refine the desktop popup's native proportions. */
 ul.context-menu[role="menu"] { position: absolute; z-index: 9998; width: 212px; max-width: 100vw; padding: 2px; border-color: #979797; background: #f0f0f0; box-shadow: inset 0 0 0 1px #ffffffb3, 3px 3px 4px #0005; font: 12px/1.25 "Segoe UI", Tahoma, sans-serif; }
@@ -309,6 +312,7 @@ ul.context-menu[role="menu"] > [role="menuitem"] > button { box-sizing: border-b
 ul.context-menu[role="menu"] > [role="menuitem"] > button:hover, ul.context-menu[role="menu"] > [role="menuitem"] > button:focus-visible { border-color: #aecff0; background: linear-gradient(#eff7ff,#dcecfb); box-shadow: inset 0 0 0 1px #ffffff99; outline: none; }
 .context-menu .menu-arrow { position: absolute; right: 9px; top: 50%; width: 0; height: 0; margin: 0; transform: translateY(-50%); border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 4px solid #252525; }
 .context-menu .context-icon { width: 16px; height: 16px; object-fit: contain; }
+ul.context-menu.shutdown-menu[role="menu"] { left: 0; bottom: 29px; width: 143px; color: #111; text-shadow: none; }
 
 .explorer-app { height: 100%; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: #fff; }
 .explorer-toolbar { flex: 0 0 46px; display: flex; align-items: center; gap: 4px; padding: 8px 8px; border-bottom: 1px solid #bdc9d5; background: linear-gradient(#f9fcff,#e3ebf3); }
@@ -460,6 +464,8 @@ ul.context-menu[role="menu"] > [role="menuitem"] > button:hover, ul.context-menu
 @media (max-width: 460px) {
   .start-menu { grid-template-columns: 1fr; padding-right: 7px; }
   .start-menu-side { display: none; }
+  .mobile-power-row { display: block; flex: 0 0 auto; padding: 6px; background: linear-gradient(#637d92,#284a64); }
+  .mobile-power-row .shutdown-row { position: relative; inset: auto; }
   .start-orb { flex-basis: 53px; width: 53px; }
   .start-orb img { left: 0; }
   .tray time span:last-child { display: none; }
