@@ -1,0 +1,198 @@
+/* ------------------------------------------------------------------
+   Aero window frame, measured against 1:1 Windows 7 screenshots (the UX
+   Guide's Notepad and Personalization captures). Layout of a normal window:
+     1px outer border  rgba(0,0,0,.78) over the glass
+     1px highlight     rgba(255,255,255,.8)
+     4px glass         (or 26px under the caption)
+     1px light line    rgba(255,255,255,.55)
+     1px client edge   rgba(0,0,0,.5)
+   → client starts 8px in on the sides/bottom and 30px down from the top.
+   Caption buttons hang from the top edge: 29 + 26 + 48 = 103 x 20px,
+   7px in from the right.
+   ------------------------------------------------------------------ */
+:root {
+  --cap-min: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAFCAYAAABxeg0vAAAAOElEQVR42pXPsQ0AIAgF0SNxQxJGoNRZnJSOFlf4vv6KM4/cwEVz8MhReeQsgKpCtQC6Ww7s9+EBrPw2qD3+Q7cAAAAASUVORK5CYII=");
+  --cap-max: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAKCAYAAACALL/6AAAAcklEQVR42mMMDkvLY2BgmMhAHMhnCA5L+08sCA5L+8/EQCJgQeaEhKdjVbRm5UxUDR8/foQLrF01ixFZcXBY2n9keRYGBgaGHz9+4HUGsjwLAwMDw+/fv1FMRNeALI+iobujAqsNGBr+/PlDdCgxkhpxALb2VdK+KXn7AAAAAElFTkSuQmCC");
+  --cap-close: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAAKCAYAAABi8KSDAAAAnUlEQVR42pWRQQrCMBBFX4o3jMQbxF0j2EI2riy0IIJxpzdQ6t26zCJQN20sMS58EML8+X8GEiGVLgHHB/N63q85Han0uEQqPUqly5xeAGa92cZ4/7gBuOkGYOobAHKT0k0smQPDMMSTGlckeO/5hZinAu5yPnwZdvtjfCExG0+djYbadqQ1YArAtU1FCIEQQmzUtota21QATvzzKW8zoYxGf4jMHwAAAABJRU5ErkJggg==");
+  --cap-restore: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAl0lEQVR42pWRzQrCMBCEv8i+ocVeBcHeFSkIHkUQ+gAVBK+V+naBHBLQg25JIEqc0+zsz7C7hg/mi/WTAkgcjEP/s7iqG0zp5HHoqerm7VAyWTHjTwiAtRaA5WqbJG/XbuJaIwDOuSnxuF+MXi3WlQuA9z5rH+vKBSCEQO4fsa48aTif2sQhbtjsjnmHb9DdBGB/6IrP+gIaJEWv+tL/UAAAAABJRU5ErkJggg==");
+  /* The reflection baked into Aero glass, anchored to the screen. */
+  --w7-reflection: linear-gradient(54deg,
+      rgba(255,255,255,0) 0 6%, rgba(255,255,255,.07) 9%, rgba(255,255,255,0) 12% 20%,
+      rgba(255,255,255,.08) 23% 26%, rgba(255,255,255,0) 30%,
+      rgba(255,255,255,.1) 36% 40%, rgba(255,255,255,0) 43% 52%,
+      rgba(255,255,255,.07) 57% 62%, rgba(255,255,255,0) 66%, rgba(255,255,255,.09) 72% 78%,
+      rgba(255,255,255,0) 82% 86%, rgba(255,255,255,.05) 90%, rgba(255,255,255,0)) left top / 100vw 100vh no-repeat fixed;
+}
+
+.window-layer > .w7win { position: absolute; }
+.w7win {
+  display: flex; flex-direction: column; min-width: 0; margin: 0; border-radius: 6px; pointer-events: auto;
+  color: #000; font: var(--w7-font); text-align: left;
+}
+.w7win[hidden] { display: none; }
+.w7win.dragging { transition: none; }
+
+/* Glass: blur + DWM colorization (AeroGlass.tsx). The fallback is CSS-only. */
+.w7win-glass, .w7win-frame { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.w7win-glass {
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(.62); backdrop-filter: blur(var(--glass-blur)) saturate(.62);
+  background: rgba(var(--glass-rgb), .36);
+}
+.svg-glass .w7win-glass { -webkit-backdrop-filter: blur(var(--glass-blur)) url(#w7-glass); backdrop-filter: blur(var(--glass-blur)) url(#w7-glass); background: none; }
+.svg-glass .w7win.inactive .w7win-glass { -webkit-backdrop-filter: blur(var(--glass-blur)) url(#w7-glass-inactive); backdrop-filter: blur(var(--glass-blur)) url(#w7-glass-inactive); }
+.no-transparency .w7win .w7win-glass, .no-transparency .w7win.inactive .w7win-glass {
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: linear-gradient(rgba(255,255,255,.42), rgba(255,255,255,.42)), rgb(var(--glass-rgb));
+}
+.no-transparency .w7win.inactive .w7win-glass { background: linear-gradient(rgba(255,255,255,.6), rgba(255,255,255,.6)), rgb(var(--glass-rgb)); }
+
+/* The drop shadow sits on the frame layer, not the window, so the glass blur
+   never pulls the window's own shadow in at its edges. */
+.w7win-frame {
+  border: 1px solid rgba(0,0,0,.8);
+  background: var(--w7-reflection), linear-gradient(rgba(0,0,0,0) 60px, rgba(0,0,0,.035) 220px);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.8), 2px 3px 11px 3px rgba(0,0,0,.62), 0 1px 3px 1px rgba(0,0,0,.32);
+  transition: box-shadow .2s ease;
+}
+.w7win.inactive .w7win-frame {
+  border-color: rgba(0,0,0,.62);
+  background: var(--w7-reflection), linear-gradient(rgba(255,255,255,.1), rgba(255,255,255,.05) 64px, rgba(255,255,255,.04));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.7), 1px 2px 9px 2px rgba(0,0,0,.42), 0 0 2px rgba(0,0,0,.25);
+}
+/* The client edge: a light line, then a dark one, drawn on the frame so the
+   client's own scrolling never clips them. --client-top is the light line's row. */
+.w7win-frame::after {
+  content: ""; position: absolute; inset: calc(var(--client-top, 28px) - 1px) 5px 5px 5px;
+  border: 1px solid rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(0,0,0,.5);
+}
+.w7win.chrome-explorer { --client-top: 63px; }
+
+/* ---- caption ---- */
+.w7win-caption { position: relative; z-index: 1; flex: 0 0 30px; display: flex; min-width: 0; padding: 0 120px 0 9px; touch-action: none; }
+.w7win-title { display: flex; align-items: flex-start; gap: 5px; min-width: 0; padding-top: 6px; }
+.w7win-icon { flex: none; width: 16px; height: 16px; margin-top: 1px; object-fit: contain; }
+.w7win-title { position: relative; isolation: isolate; }
+/* The caption glow: Win7 draws a soft white cloud a few pixels larger than the
+   text. It lives inside the span's padding so the ellipsis clip never cuts it. */
+.w7win-title span {
+  position: relative; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font: 400 12px/16px var(--ui-font); color: #000; padding: 10px 12px; margin: -10px -12px;
+}
+.w7win-title span::before {
+  content: ""; position: absolute; z-index: -1; inset: 11px 7px 9px; border-radius: 8px;
+  background: rgba(255,255,255,.52); filter: blur(5px);
+}
+.w7win.inactive .w7win-title span { color: rgba(0,0,0,.8); }
+.w7win.inactive .w7win-title span::before { background: rgba(255,255,255,.52); }
+
+/* ---- caption buttons ----
+   Selectors carry .w7win .w7win-buttons so 7.css's global button rules
+   (up to 0,2,2) never leak in. */
+.w7win-buttons {
+  position: absolute; z-index: 3; top: 0; right: 7px; display: flex; height: 20px;
+  border-radius: 0 0 4px 4px; box-shadow: -1px 1px 0 rgba(255,255,255,.55), 1px 1px 0 rgba(255,255,255,.55);
+}
+.w7win .w7win-buttons > .w7cap {
+  all: unset; box-sizing: border-box; position: relative; display: block; flex: none; height: 20px; cursor: default;
+  border: 1px solid rgba(0,0,0,.6); border-top-color: transparent; background-clip: padding-box;
+  background-image:
+    linear-gradient(transparent 9px, rgba(0,0,0,.1) 9px 13px, rgba(0,0,0,0) 17px),
+    linear-gradient(
+      rgba(255,255,255,.95) 0 1px, rgba(244,246,248,.72) 1px 4px, rgba(240,242,245,.64) 4px, rgba(214,218,224,.5) 9px,
+      rgba(170,176,186,.32) 9px 13px, rgba(190,196,206,.2) 15px, rgba(220,226,234,.12) 17px, rgba(255,255,255,.55) 17px 18px);
+  box-shadow: inset 1px 0 rgba(255,255,255,.55), inset -1px 0 rgba(255,255,255,.55);
+}
+.w7win .w7win-buttons > .w7cap-min { width: 29px; border-right-color: rgba(0,0,0,.36); border-bottom-left-radius: 4px; }
+.w7win .w7win-buttons > .w7cap-max, .w7win .w7win-buttons > .w7cap-restore { width: 26px; border-left: 0; border-right: 0; }
+.w7win .w7win-buttons > .w7cap-close { width: 48px; border-bottom-right-radius: 4px; }
+.w7win .w7win-buttons > .w7cap:only-child { border-bottom-left-radius: 4px; }
+.w7win .w7win-buttons > .w7cap > i { position: absolute; z-index: 1; display: block; background: no-repeat; pointer-events: none; }
+.w7win .w7win-buttons > .w7cap-min > i { left: 8px; top: 9px; width: 12px; height: 5px; background-image: var(--cap-min); }
+.w7win .w7win-buttons > .w7cap-max > i { left: 7px; top: 4px; width: 12px; height: 10px; background-image: var(--cap-max); }
+.w7win .w7win-buttons > .w7cap-restore > i { left: 7px; top: 3px; width: 12px; height: 12px; background-image: var(--cap-restore); }
+.w7win .w7win-buttons > .w7cap-close > i { left: 18px; top: 4px; width: 11px; height: 10px; background-image: var(--cap-close); }
+.w7win .w7win-buttons > .w7cap:disabled > i { opacity: .38; }
+
+/* Close is red only on the active window. */
+.w7win.active .w7win-buttons > .w7cap-close {
+  border-color: transparent rgba(60,18,12,.92) rgba(80,40,34,.95) rgba(110,40,30,.9);
+  background-image:
+    linear-gradient(90deg, rgba(110,30,30,.14), transparent 38%, transparent 62%, rgba(110,30,30,.14)),
+    linear-gradient(#fcfcfc 0px 1px, #f5b5ad 1px 2px, #f3b1a9 2px 3px, #f3ada3 3px 4px, #f1a59c 4px 5px, #ed9d93 5px 6px, #e99286 6px 7px, #e78d81 7px 8px, #e5887b 8px 9px, #d34f3c 9px 10px, #d14935 10px 11px, #d14b37 11px 12px, #d1543f 12px 13px, #d15f49 13px 14px, #d56d55 14px 15px, #d87d65 15px 16px, #dd8971 16px 17px, #edbdb1 17px 18px);
+  box-shadow: inset 1px 0 rgba(255,255,255,.45), inset -1px 0 rgba(255,255,255,.45);
+}
+
+/* Hover and pressed: the glow spills outside the button, as on Win7. */
+.w7win .w7win-buttons > .w7cap::after {
+  content: ""; position: absolute; inset: -1px; width: auto; height: auto; z-index: 0; border-radius: inherit; opacity: 0; transition: opacity .25s linear; pointer-events: none;
+  border: 1px solid rgba(0,0,0,.6); border-top-color: transparent; box-sizing: border-box; background-clip: padding-box;
+}
+.w7win .w7win-buttons > .w7cap:hover:not(:disabled)::after, .w7win .w7win-buttons > .w7cap:focus-visible::after { opacity: 1; transition-duration: .08s; }
+.w7win .w7win-buttons > .w7cap:not(.w7cap-close)::after {
+  background-image: radial-gradient(ellipse 70% 60% at 50% 100%, #2aceda, rgba(42,206,218,0) 100%),
+    linear-gradient(#e3f2fb 0 1px, #c9e6f6 1px, #a9d2eb 8px, #1a6ca1 8px, #1c75ad 13px, #3b9fd4 16px, #7cc9ee 17px);
+  box-shadow: 0 0 6px 2px rgba(93,196,240,.85), inset 0 0 0 1px rgba(255,255,255,.35);
+}
+.w7win .w7win-buttons > .w7cap-close::after {
+  border-color: transparent rgba(60,18,12,.92) rgba(80,40,34,.95) rgba(110,40,30,.9);
+  background-image: radial-gradient(ellipse 60% 70% at 50% 110%, #f4e676 15%, rgba(244,230,118,0) 70%),
+    linear-gradient(90deg, rgba(60,0,0,.25), transparent 30%, transparent 70%, rgba(60,0,0,.25)),
+    linear-gradient(#fcd4c8 0 1px, #fb9d8b 1px, #ee6d56 6px 8px, #d42809 8px, #e0421c 14px, #f08a4c 17px);
+  box-shadow: 0 0 6px 2px rgba(230,142,117,.9), inset 0 0 0 1px rgba(255,255,255,.35);
+}
+.w7win .w7win-buttons > .w7cap:active:not(:disabled)::after { opacity: 1; transition: none; }
+.w7win .w7win-buttons > .w7cap:not(.w7cap-close):active:not(:disabled)::after {
+  background-image: radial-gradient(ellipse 70% 60% at 50% 100%, #0bfdfa, rgba(11,253,250,0) 100%), linear-gradient(#86a7bc 0 8px, #092747 8px, #0d3a66 16px, #1f6e9e 17px);
+  box-shadow: 0 0 4px 1px rgba(93,196,240,.6), inset 0 0 0 1px rgba(255,255,255,.25);
+}
+.w7win .w7win-buttons > .w7cap-close:active:not(:disabled)::after {
+  background-image: radial-gradient(ellipse 60% 70% at 50% 110%, #dcc03f 15%, rgba(220,192,63,0) 70%),
+    linear-gradient(90deg, rgba(0,0,0,.35), transparent 30%, transparent 70%, rgba(0,0,0,.35)),
+    linear-gradient(#d1a894 0 1px, #b67562 1px 8px, #7d0d01 8px, #9a2a0c 17px);
+  box-shadow: 0 0 4px 1px rgba(230,142,117,.6), inset 0 0 0 1px rgba(255,255,255,.2);
+}
+.w7win .w7win-buttons > .w7cap-min::after { border-bottom-left-radius: 4px; }
+
+/* ---- client area ---- */
+.w7win-client {
+  position: relative; z-index: 1; flex: 1; min-height: 0; margin: 0 8px 8px; overflow: auto; background: #fff;
+}
+.w7win.chrome-dialog > .w7win-client { background: var(--w7-surface); }
+
+/* Explorer windows extend the glass into the client: the navigation bar lives on glass. */
+.w7win.chrome-explorer .w7win-title { visibility: hidden; }
+.w7win.chrome-explorer > .w7win-client { background: transparent; overflow: hidden; }
+
+/* ---- maximized / snapped ---- */
+.w7win.maximized, .w7win.maximized .w7win-glass, .w7win.maximized .w7win-frame { border-radius: 0; }
+.w7win.maximized .w7win-frame { box-shadow: inset 0 -1px rgba(0,0,0,.6); }
+.w7win.maximized > .w7win-caption { flex-basis: 22px; padding-left: 4px; }
+.w7win.maximized .w7win-title { padding-top: 2px; }
+.w7win.maximized .w7win-buttons { right: 2px; top: -1px; }
+.w7win.maximized > .w7win-client { margin: 0; }
+.w7win.maximized .w7win-frame { border: 0; }
+.w7win.maximized .w7win-frame::after { inset: calc(var(--client-top, 28px) - 6px) -1px -1px; }
+.w7win.maximized.chrome-explorer .w7win-frame::after { inset: calc(var(--client-top) - 9px) -1px -1px; }
+
+/* ---- resize handles ---- */
+.aw-resize { position: absolute; z-index: 4; touch-action: none; }
+.aw-resize-n { top: -3px; left: 8px; right: 8px; height: 7px; cursor: ns-resize; }
+.aw-resize-s { bottom: -3px; left: 8px; right: 8px; height: 7px; cursor: ns-resize; }
+.aw-resize-e { right: -3px; top: 8px; bottom: 8px; width: 7px; cursor: ew-resize; }
+.aw-resize-w { left: -3px; top: 8px; bottom: 8px; width: 7px; cursor: ew-resize; }
+.aw-resize-ne, .aw-resize-nw, .aw-resize-se, .aw-resize-sw { width: 14px; height: 14px; }
+.aw-resize-ne { top: -3px; right: -3px; cursor: nesw-resize; }
+.aw-resize-sw { bottom: -3px; left: -3px; cursor: nesw-resize; }
+.aw-resize-nw { top: -3px; left: -3px; cursor: nwse-resize; }
+.aw-resize-se { bottom: -3px; right: -3px; cursor: nwse-resize; }
+
+/* ---- Aero Peek: other windows become outlines of glass ---- */
+.w7win.peek-hide { pointer-events: none; }
+.w7win.peek-hide > :not(.w7win-frame), .w7win.peek-hide .w7win-frame { opacity: 0; }
+.w7win.peek-hide .w7win-glass { opacity: 1; background: rgba(255,255,255,.08); -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.55); }
+.w7win.peek-show { z-index: 9000 !important; }
+.w7win > * { transition: opacity .25s ease; }
+
+/* ---- live thumbnails: a copy has no backdrop of its own ---- */
+.thumb-clone .w7win-glass { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(var(--glass-rgb), .42); }
+.thumb-clone .w7win-frame { background-attachment: scroll; }

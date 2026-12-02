@@ -3,3 +3,5 @@ dist/
 .sites-runtime/
 *.tsbuildinfo
 work/
+Claude outputs/
+outputs/

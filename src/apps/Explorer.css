@@ -1,0 +1,83 @@
+/* ------------------------------------------------------------------
+   Explorer navigation bar, measured from Win7's Personalization window.
+   It sits on the glass: 35px tall under the 30px caption, so the white
+   client edge lands 65px from the top of the window. Back/forward orbs
+   are 25px and share a translucent pill; the address bar and search box
+   are 22px tall and start 5px down.
+   ------------------------------------------------------------------ */
+.explorer .ex-top { position: relative; flex: 0 0 35px; display: flex; align-items: flex-start; padding: 5px 1px 0 0; }
+
+.ex-nav-buttons { position: relative; flex: none; display: flex; align-items: flex-start; width: 71px; height: 30px; margin-top: -2px; }
+.ex-nav-buttons::before {
+  content: ""; position: absolute; left: 1px; top: 1px; width: 57px; height: 25px; border-radius: 13px;
+  background: linear-gradient(rgba(255,255,255,.18), rgba(255,255,255,.05) 50%, rgba(0,20,50,.06) 51%, rgba(255,255,255,.12));
+  box-shadow: inset 0 0 0 1px rgba(40,60,80,.32), 0 1px rgba(255,255,255,.35);
+}
+.explorer .ex-orb {
+  all: unset; position: relative; display: block; width: 25px; height: 25px; margin: 1px 0 0 2px; border-radius: 50%; cursor: default;
+}
+.explorer .ex-orb.forward { margin-left: 3px; }
+.ex-orb svg { display: block; overflow: visible; }
+.ex-orb.forward svg { transform: scaleX(-1); }
+.orb-body { fill: url(#ex-orb-fill); stroke: #0d2a74; stroke-width: 1.2; }
+.orb-rim { fill: none; stroke: rgba(150,205,255,.55); stroke-width: 1; }
+.orb-gloss { fill: url(#ex-orb-gloss); }
+.orb-glow { fill: url(#ex-orb-glow); }
+.orb-arrow { fill: url(#ex-arrow-fill); stroke: rgba(4,30,90,.55); stroke-width: .7; stroke-linejoin: round; }
+.ex-orb:hover:not(:disabled) svg { filter: drop-shadow(0 0 3px rgba(120,220,255,.95)) brightness(1.12); }
+.ex-orb:active:not(:disabled) svg { filter: brightness(.82); }
+.ex-orb:disabled .orb-body { fill: url(#ex-orb-off); stroke: #8293a3; }
+.ex-orb:disabled .orb-rim { stroke: rgba(255,255,255,.6); }
+.ex-orb:disabled .orb-gloss { fill: rgba(255,255,255,.35); }
+.ex-orb:disabled .orb-glow { fill: none; }
+.ex-orb:disabled .orb-arrow { fill: rgba(255,255,255,.75); stroke: rgba(110,130,150,.5); }
+.ex-orb:focus-visible { outline: 1px dotted #000; outline-offset: 1px; }
+
+.explorer .ex-recent { all: unset; position: relative; width: 11px; height: 20px; margin: 4px 0 0 1px; border-radius: 2px; cursor: default; }
+.ex-recent i { position: absolute; left: 1px; top: 8px; width: 9px; height: 6px; background: #052959; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.ex-recent i::after { content: ""; position: absolute; left: 1px; top: 1px; width: 7px; height: 4px; background: linear-gradient(#5aa9e0, #2c7fc4); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.ex-recent:hover:not(:disabled) { background: rgba(255,255,255,.35); box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); }
+.ex-recent:disabled i::after { background: #8aa8c8; }
+
+/* Address bar: translucent white on the glass, darker top edge. */
+.explorer .ex-address {
+  position: relative; flex: 1; min-width: 0; height: 22px; display: flex; align-items: center; padding: 0 44px 0 3px; overflow: hidden; color: #000; cursor: text;
+  border: 1px solid; border-color: #565d64 #70777e #aab7c3; border-radius: 0;
+  background: linear-gradient(rgba(255,255,255,.95) 0 1px, rgba(255,255,255,.72) 1px calc(100% - 1px), rgba(255,255,255,.9) calc(100% - 1px));
+  box-shadow: 0 0 0 1px rgba(255,255,255,.42);
+}
+.ex-address-icon { width: 16px; height: 16px; object-fit: contain; margin: 0 1px 0 0; flex: none; }
+.ex-crumbs { flex: 0 1 auto; min-width: 0; display: flex; overflow: hidden; }
+.explorer .ex-crumb-more button { padding: 0 4px; font-size: 13px; letter-spacing: -1px; }
+.ex-crumb { flex: none; display: flex; align-items: center; white-space: nowrap; height: 20px; }
+.ex-chevron { position: relative; width: 15px; height: 20px; flex: none; }
+.ex-chevron i { position: absolute; left: 6px; top: 6px; width: 4px; height: 7px; background: #000; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.explorer .ex-crumb button { all: unset; height: 18px; padding: 0 3px; line-height: 18px; border: 1px solid transparent; border-radius: 2px; cursor: default; }
+.explorer .ex-crumb button:hover { border-color: #85aed6; background: linear-gradient(#f2f8fd, #dbebf8); }
+.ex-crumb:hover .ex-chevron { background: linear-gradient(#f2f8fd, #dbebf8); box-shadow: inset 0 0 0 1px #85aed6; border-radius: 2px; }
+.ex-address-fill { flex: 1; align-self: stretch; }
+.ex-address-input { width: 100%; height: 20px; border: 0; outline: none; padding: 0 2px; user-select: text; background: transparent; font: var(--w7-font); }
+.explorer .ex-address-drop { all: unset; position: absolute; right: 24px; top: 0; width: 17px; height: 20px; cursor: default; }
+.ex-address-drop i { position: absolute; left: 4px; top: 8px; width: 7px; height: 4px; background: #00025c; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.explorer .ex-refresh { all: unset; position: absolute; right: 0; top: 0; width: 23px; height: 20px; display: grid; place-items: center; border-left: 1px solid #62666a; cursor: default; }
+.explorer .ex-refresh:hover { background: linear-gradient(#f2f8fd, #dbebf8); box-shadow: inset 0 0 0 1px #85aed6; }
+.explorer .ex-refresh:active { background: linear-gradient(#cfe3f5, #bdd7ef); }
+
+/* Search box: same frame, italic grey prompt, blue magnifier. */
+.explorer .ex-search { position: relative; flex: 0 0 min(220px, 28%); margin-left: 6px; }
+.explorer .ex-search input {
+  width: 100%; height: 22px; padding: 0 22px 0 5px; outline: none; color: #000; font: var(--w7-font);
+  border: 1px solid; border-color: #585e63 #969da4 #abb8c4 #6c747c; border-radius: 0;
+  background: linear-gradient(rgba(255,255,255,.98) 0 1px, rgba(255,255,255,.78) 1px calc(100% - 1px), rgba(255,255,255,.95) calc(100% - 1px));
+  box-shadow: 0 0 0 1px rgba(255,255,255,.42);
+}
+.explorer .ex-search input:hover, .explorer .ex-search input:focus { background: #fff; }
+.explorer .ex-search input::placeholder { color: #6d6d6d; font-style: italic; opacity: 1; }
+.ex-search-glyph { position: absolute; right: 5px; top: 3px; pointer-events: none; }
+
+/* The white client starts here: everything below sits inside the client edge
+   the frame draws, so these strips carry no borders of their own. */
+.explorer .ex-commands { border: 0; box-shadow: none; }
+.explorer .ex-main { border-left: 0; border-right: 0; }
+.explorer .ex-detailsbar { border: 0; border-top: 1px solid #b9c9da; box-shadow: none; }
+.w7win.maximized .explorer .ex-top { padding: 4px 2px 0 2px; flex-basis: 34px; }
